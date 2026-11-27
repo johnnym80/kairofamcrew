@@ -19,13 +19,23 @@ Sin compilar nada: HTML, CSS y JavaScript con el SDK de Firebase 13.4.0 cargado 
 | `js/session.js` | Entrar a la familia y seguir la sesión (igual que Android) |
 | `js/qr.js` | Lector de QR con la cámara |
 | `vendor/jsQR.js` | Librería para leer QR (Apache 2.0) |
+| `.github/workflows/pages.yml` | Publica `main` en la raíz y `development` en `/dev/` |
 | `i18n/*.json` | Textos sacados de los `strings.xml` de Android (mismas claves) |
 | `i18n/web.json` | Textos que solo existen en la versión web |
 | `icons/` | Ícono de Kairo Familia (K blanca, punto amarillo) |
 
-## Subir cambios
+## Ramas y cómo se publica
 
-GitHub Desktop → escribe un resumen → **Commit to main** → **Push origin**. GitHub Pages se actualiza en 1 o 2 minutos.
+| Rama | Dirección | Para qué |
+|---|---|---|
+| `main` | https://johnnym80.github.io/kairofamcrew/ | La que usa la familia. Protegida: solo cambia con un pull request |
+| `development` | https://johnnym80.github.io/kairofamcrew/dev/ | Donde entra cada entrega para probarla. Sale con la etiqueta roja DEV y se instala como "Kairo Prueba" |
+
+`.github/workflows/pages.yml` publica las dos ramas cada vez que hay un push. La copia de prueba tiene su propia sesión, su propia copia local y sus propios cachés, así que no se mezcla con la de la familia aunque se abran en el mismo navegador.
+
+1. En GitHub Desktop deja siempre seleccionada la rama **development**. Ahí caen los archivos de cada entrega.
+2. **Commit to development** → **Push origin**. En 1 o 2 minutos está en `/dev/`.
+3. Ya probado: **Branch → Create pull request** → en el navegador **Create pull request** → **Merge pull request**. En 1 o 2 minutos está en la de la familia.
 
 ## Entregas
 

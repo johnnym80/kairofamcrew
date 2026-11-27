@@ -1,0 +1,58 @@
+# Publica las dos ramas en GitHub Pages:
+#   main        -> https://johnnym80.github.io/kairofamcrew/       (la que usa la familia)
+#   development -> https://johnnym80.github.io/kairofamcrew/dev/   (para probar antes de pasar a main)
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main, development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Bajar main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+
+      - name: Bajar development
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: development
+          path: site/dev
+
+      - name: Preparar la copia de prueba
+        run: |
+          rm -rf site/.git site/.github site/dev/.git site/dev/.github
+          if [ -f site/dev/manifest.webmanifest ]; then
+            # Nombre distinto en la pantalla de inicio para no confundirla con la de la familia.
+            sed -i 's/"name": "Kairo Family"/"name": "Kairo Prueba"/; s/"short_name": "Kairo"/"short_name": "Kairo Prueba"/' site/dev/manifest.webmanifest
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

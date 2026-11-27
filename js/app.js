@@ -1,7 +1,7 @@
 // Kairo Familia · versión web para iPhone (PWA).
 // Entrega 1: base. Entrega 2: entrar a la familia (LOG‑1, ENT‑4, LOG‑3, LOG‑5, LOG‑7).
 import { loadI18n, t } from './i18n.js';
-import { hasConfig, firebase } from './firebase.js';
+import { hasConfig, firebase, IS_DEV } from './firebase.js';
 import {
   follow, lookupInvite, joinAsChild, connectThisPhone, cancelWaiting, leaveDisconnected,
   normalizeCode, prettyCode,
@@ -330,8 +330,18 @@ async function registerSW() {
   });
 }
 
+function devBadge() {
+  if (!IS_DEV) return;
+  const b = document.createElement('div');
+  b.textContent = 'DEV';
+  b.setAttribute('aria-hidden', 'true');
+  b.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:50%;transform:translateX(-50%);z-index:30;background:#b3261e;color:#fff;font:700 11px/1 system-ui;letter-spacing:.08em;padding:4px 8px;border-radius:4px;pointer-events:none';
+  document.body.appendChild(b);
+}
+
 async function boot() {
   await loadI18n();
+  devBadge();
   registerSW().catch(() => {});
   if (!hasConfig()) return render();
   try { if (sessionStorage.getItem('kairo.openJoin') === '1') { sessionStorage.removeItem('kairo.openJoin'); view = 'join'; } } catch {}

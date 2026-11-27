@@ -1,8 +1,8 @@
 // Entrar a la familia y seguir la sesión, igual que Android (AppViewModel.follow y FamilyRepository).
 // Los hijos entran con Auth anónimo usando el código o QR del papá. Sin Google en la web.
-import { firebase } from './firebase.js';
+import { firebase, IS_DEV } from './firebase.js';
 
-const LOCAL_KEY = 'kairo.local';
+const LOCAL_KEY = IS_DEV ? 'kairo.dev.local' : 'kairo.local';
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin I, L, O, 0 ni 1, como Android
 
 // ---------- Lo guardado en este teléfono ----------
