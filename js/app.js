@@ -7,6 +7,17 @@ import {
   normalizeCode, prettyCode,
 } from './session.js';
 import { startScanner } from './qr.js';
+import { state as data, startData, updateSession, stopData, onChange } from './data.js';
+import { renderHome } from './screens/home.js';
+import { renderTasks, renderTaskDetail } from './screens/tasks.js';
+import { renderCalendar, renderApptDetail } from './screens/calendar.js';
+import { renderNotices } from './screens/notices.js';
+import { renderAsk, renderRequests, renderEditRequest } from './screens/requests.js';
+import { renderMenu, renderHealth, renderExpiries, renderTrips, renderTrip, stopScreen } from './screens/more.js';
+import { renderStart, renderReorg, renderSplit, renderCapture } from './screens/focus.js';
+import { renderSettings, stopSettings, applyTheme } from './screens/settings.js';
+import { refreshPush } from './push.js';
+import { ic } from './ui.js';
 
 const root = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -253,18 +264,76 @@ function disconnectedScreen(s) {
   $('#leave').onclick = () => { leaveDisconnected(); location.reload(); };
 }
 
-// Ya dentro. El Inicio del hijo llega con la sección 3.
+// ---------- Ya dentro: la app del hijo ----------
+
+const TABS = [['inicio', 'nav_home', '⌂'], ['calendario', 'nav_calendar', '▦'], ['tareas', 'nav_tasks', '✓'], ['viajes', 'nav_trips', '✈']];
+// Pantallas con formularios: no se vuelven a dibujar cuando llegan datos nuevos.
+const FORMS = ['pedir', 'pedido', 'agregar', 'dividir', 'reorganizar', 'ajustes', 'salud', 'vencimientos', 'viaje'];
+let lastRoute = '';
+
+function parseRoute() {
+  const parts = (location.hash.replace(/^#\/?/, '') || 'inicio').split('/');
+  return { name: parts[0] || 'inicio', args: parts.slice(1).map(decodeURIComponent) };
+}
+
+function appScreen(force = false) {
+  const { name, args } = parseRoute();
+  const key = location.hash;
+  if (!force && key === lastRoute && FORMS.includes(name) && !root.querySelector('#view [data-wait]')) return;
+  if (key !== lastRoute) { stopScreen(); if (name !== 'ajustes') stopSettings(); }
+  const changedRoute = key !== lastRoute;
+  lastRoute = key;
+  if (!root.querySelector('#view')) {
+    root.innerHTML = `<div id="view"></div><nav class="nav" id="nav"></nav>`;
+  }
+  const view = root.querySelector('#view');
+  const tab = { inicio: 'inicio', avisos: 'inicio', pedidos: 'inicio', pedir: 'inicio', pedido: 'inicio', menu: 'inicio', salud: 'inicio', vencimientos: 'inicio', ajustes: 'inicio', empezar: 'inicio', agregar: 'inicio',
+    calendario: 'calendario', cita: 'calendario', tareas: 'tareas', tarea: 'tareas', reorganizar: 'tareas', dividir: 'tareas', viajes: 'viajes', viaje: 'viajes' }[name] || 'inicio';
+  root.querySelector('#nav').innerHTML = TABS.map(([k, label, glyph]) => `<a href="#/${k}" class="${tab === k ? 'on' : ''}"><i>${glyph}</i>${esc(t(label))}</a>`).join('');
+  const y = changedRoute ? 0 : window.scrollY;
+  switch (name) {
+    case 'inicio': renderHome(view); break;
+    case 'tareas': renderTasks(view); break;
+    case 'tarea': renderTaskDetail(view, args[0]); break;
+    case 'calendario': renderCalendar(view); break;
+    case 'cita': renderApptDetail(view, args[0], args[1]); break;
+    case 'avisos': renderNotices(view); break;
+    case 'pedidos': renderRequests(view); break;
+    case 'pedir': {
+      let preset = {};
+      try { preset = JSON.parse(sessionStorage.getItem('kairo.askPreset') || '{}'); sessionStorage.removeItem('kairo.askPreset'); } catch {}
+      renderAsk(view, args[0], null, preset); break;
+    }
+    case 'pedido': renderEditRequest(view, args[0]); break;
+    case 'menu': renderMenu(view); break;
+    case 'salud': renderHealth(view); break;
+    case 'vencimientos': renderExpiries(view); break;
+    case 'viajes': renderTrips(view); break;
+    case 'viaje': renderTrip(view, args[0]); break;
+    case 'empezar': renderStart(view); break;
+    case 'reorganizar': renderReorg(view, args[0]); break;
+    case 'dividir': renderSplit(view, args[0]); break;
+    case 'agregar': renderCapture(view); break;
+    case 'ajustes': renderSettings(view); break;
+    default: location.hash = '#/inicio'; return;
+  }
+  // El ＋ abre primero la captura rápida (IA‑6), en Inicio y Tareas.
+  if ((name === 'inicio' || name === 'tareas') && !view.querySelector('.fab')) {
+    view.querySelector('main')?.insertAdjacentHTML('beforeend', `<a class="fab" href="#/agregar" aria-label="${esc(t('ai_capture_title'))}">+</a>`);
+  }
+  window.scrollTo(0, y);
+}
+
+let dataUnsub = null;
 function joinedScreen(s) {
-  root.innerHTML = `
-  <main class="screen">
-    <div class="top"><span class="muted small">${esc(s.familyName)}</span>${netBadge()}</div>
-    <div class="spacer"></div>
-    ${avatar(s.me, 'lg')}
-    <h1 class="title mt16">${esc(t('web_joined_title', s.familyName))}</h1>
-    <p class="sub">${esc(s.me.name)}</p>
-    <p class="note mt16">${esc(t('web_next_delivery'))}</p>
-    <div class="spacer"></div>
-  </main>`;
+  startData(s);
+  updateSession(s);
+  if (!dataUnsub) {
+    dataUnsub = onChange(() => { if (session.kind === 'active' && !view) appScreen(); });
+    window.addEventListener('hashchange', () => { if (session.kind === 'active') appScreen(true); });
+    refreshPush();
+  }
+  appScreen(true);
 }
 
 function noConfigScreen() {
@@ -294,6 +363,9 @@ function render() {
 function onState(s) {
   const prev = session.kind;
   session = s;
+  if (s.kind !== 'active' && prev === 'active') { stopData(); root.innerHTML = ''; }
+  // Ya dentro: los cambios de miembros o familia no redibujan todo (los datos tienen su propia escucha).
+  if (s.kind === 'active' && prev === 'active') { updateSession(s); return; }
   // No interrumpir a quien está escribiendo el código o su nombre.
   if (s.kind === 'welcome' && prev === 'welcome' && view) return;
   render();
@@ -340,6 +412,7 @@ function devBadge() {
 }
 
 async function boot() {
+  applyTheme();
   await loadI18n();
   devBadge();
   registerSW().catch(() => {});

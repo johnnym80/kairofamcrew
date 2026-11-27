@@ -212,8 +212,11 @@ export async function follow(onState) {
   const unAccess = fs.onSnapshot(fs.doc(db, 'families', fid, 'access', uid), { includeMetadataChanges: true }, snap => {
     if (snap.exists()) {
       if (local().status !== 'active') setLocal({ status: 'active' });
-      fs.setDoc(fs.doc(db, 'users', uid), { familyId: fid, updatedAt: fs.serverTimestamp() }).catch(() => {});
-      if (!activeStarted) { activeStarted = true; followActive(fid, uid, snap.data(), onState); }
+      if (!activeStarted) {
+        activeStarted = true;
+        fs.setDoc(fs.doc(db, 'users', uid), { familyId: fid, updatedAt: fs.serverTimestamp() }).catch(() => {});
+        followActive(fid, uid, snap.data(), onState);
+      }
       return;
     }
     if (local().status === 'pending') return; // la espera la maneja la petición
