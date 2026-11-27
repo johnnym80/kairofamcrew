@@ -1,0 +1,62 @@
+{
+  "es": {
+    "web_install_title": "Instala Kairo en tu iPhone",
+    "web_install_text": "Así abre como una app, sin la barra de Safari, y te llegan los avisos.",
+    "web_install_step1": "Toca el botón Compartir abajo en Safari",
+    "web_install_step2": "Baja y toca «Agregar a inicio»",
+    "web_install_step3": "Toca «Agregar» y abre Kairo desde tu pantalla de inicio",
+    "web_install_safari": "Ábrelo en Safari. Desde otro navegador no se puede instalar.",
+    "web_install_skip": "Seguir en el navegador",
+    "web_offline": "Sin internet · ves lo último guardado",
+    "web_online": "Conectado",
+    "web_next_delivery": "Esta parte llega en la siguiente entrega.",
+    "web_no_config": "Falta la configuración de Firebase en js/firebase-config.js.",
+    "web_update_ready": "Hay una versión nueva de Kairo",
+    "web_update_now": "Actualizar"
+  },
+  "en": {
+    "web_install_title": "Install Kairo on your iPhone",
+    "web_install_text": "It opens like an app, without the Safari bar, and you get notifications.",
+    "web_install_step1": "Tap the Share button at the bottom of Safari",
+    "web_install_step2": "Scroll down and tap “Add to Home Screen”",
+    "web_install_step3": "Tap “Add” and open Kairo from your Home Screen",
+    "web_install_safari": "Open it in Safari. It can’t be installed from another browser.",
+    "web_install_skip": "Continue in the browser",
+    "web_offline": "Offline · showing the last saved data",
+    "web_online": "Connected",
+    "web_next_delivery": "This part comes in the next delivery.",
+    "web_no_config": "The Firebase settings are missing in js/firebase-config.js.",
+    "web_update_ready": "A new version of Kairo is ready",
+    "web_update_now": "Update"
+  },
+  "de": {
+    "web_install_title": "Installiere Kairo auf deinem iPhone",
+    "web_install_text": "So öffnet es sich wie eine App, ohne Safari-Leiste, und du bekommst Mitteilungen.",
+    "web_install_step1": "Tippe unten in Safari auf Teilen",
+    "web_install_step2": "Scrolle nach unten und tippe auf „Zum Home-Bildschirm“",
+    "web_install_step3": "Tippe auf „Hinzufügen“ und öffne Kairo vom Home-Bildschirm",
+    "web_install_safari": "Öffne es in Safari. In einem anderen Browser lässt es sich nicht installieren.",
+    "web_install_skip": "Im Browser weiter",
+    "web_offline": "Offline · zeigt den zuletzt gespeicherten Stand",
+    "web_online": "Verbunden",
+    "web_next_delivery": "Dieser Teil kommt mit der nächsten Lieferung.",
+    "web_no_config": "Die Firebase-Einstellungen fehlen in js/firebase-config.js.",
+    "web_update_ready": "Eine neue Version von Kairo ist da",
+    "web_update_now": "Aktualisieren"
+  },
+  "zh": {
+    "web_install_title": "在 iPhone 上安装 Kairo",
+    "web_install_text": "这样它会像应用一样打开，没有 Safari 地址栏，还能收到通知。",
+    "web_install_step1": "点按 Safari 底部的“共享”按钮",
+    "web_install_step2": "向下滑动，点按“添加到主屏幕”",
+    "web_install_step3": "点按“添加”，然后从主屏幕打开 Kairo",
+    "web_install_safari": "请在 Safari 中打开，其他浏览器无法安装。",
+    "web_install_skip": "继续在浏览器中使用",
+    "web_offline": "离线 · 显示最后保存的内容",
+    "web_online": "已连接",
+    "web_next_delivery": "这部分会在下一次交付中完成。",
+    "web_no_config": "js/firebase-config.js 中缺少 Firebase 设置。",
+    "web_update_ready": "Kairo 有新版本",
+    "web_update_now": "更新"
+  }
+}

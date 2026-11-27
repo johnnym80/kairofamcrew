@@ -1,0 +1,102 @@
+/* Kairo Familia · PWA. Mismos colores y redondeo que la app de Android (mockups vigentes). */
+:root {
+  --bg:#f4f8f8; --surface:#fff; --s2:#eaf1f1; --on:#161d1d; --muted:#5b6b6b;
+  --primary:#00696e; --onp:#fff; --pc:#cdeff0; --onpc:#002022; --line:#e1e8e8;
+  --warn:#b3261e; --warnbg:#fde3df; --good:#1e7a3c; --wait:#7a5a00; --waitbg:#fbeecb;
+  --r-card:11px; --r-small:9px; --r-field:7px; --r-btn:8px;
+  --font: -apple-system, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg:#0e1415; --surface:#182021; --s2:#232d2e; --on:#e1e8e8; --muted:#93a3a3;
+  --primary:#80d4d9; --onp:#003739; --pc:#0f3f42; --onpc:#bdf3f5; --line:#26302f;
+  --warn:#ffb4a8; --warnbg:#45211c; --good:#7fd89a; --wait:#f6c96b; --waitbg:#3d3113;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0e1415; --surface:#182021; --s2:#232d2e; --on:#e1e8e8; --muted:#93a3a3;
+    --primary:#80d4d9; --onp:#003739; --pc:#0f3f42; --onpc:#bdf3f5; --line:#26302f;
+    --warn:#ffb4a8; --warnbg:#45211c; --good:#7fd89a; --wait:#f6c96b; --waitbg:#3d3113;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+#app { min-height: 100%; display: flex; flex-direction: column; }
+body {
+  background: var(--bg); color: var(--on); font-family: var(--font);
+  font-size: 15px; line-height: 1.45; -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+a { color: var(--primary); }
+
+/* Pantalla */
+.screen { flex: 1; width: 100%; display: flex; flex-direction: column;
+  padding: calc(var(--safe-top) + 8px) 16px calc(var(--safe-bottom) + 24px); max-width: 560px; margin: 0 auto; }
+.screen.center { justify-content: center; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 10px 2px 4px; }
+.hello small { font-size: 13px; color: var(--muted); display: block; }
+.hello b { font-size: 24px; font-weight: 500; }
+h1.title { font-size: 26px; font-weight: 500; line-height: 1.2; }
+p.sub { color: var(--muted); font-size: 14.5px; margin-top: 6px; }
+.lbl { font-size: 13px; font-weight: 600; color: var(--primary); padding: 18px 4px 8px; display: flex; justify-content: space-between; }
+
+/* Tarjetas y filas */
+.card { background: var(--surface); border-radius: var(--r-card); padding: 14px 16px; }
+.card + .card { margin-top: 10px; }
+.row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface); border-radius: var(--r-card); text-align: left; width: 100%; }
+.row + .row { margin-top: 8px; }
+.row .txt { flex: 1; min-width: 0; }
+.row .t { font-size: 15.5px; font-weight: 500; }
+.row .s { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.row .chev { color: var(--muted); font-size: 20px; }
+.ic { width: 38px; height: 38px; border-radius: var(--r-small); display: grid; place-items: center; flex-shrink: 0; background: var(--pc); }
+.ic img { width: 22px; height: 22px; }
+
+/* Botones */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+  padding: 0 20px; border-radius: var(--r-btn); font-weight: 600; white-space: nowrap; }
+.btn.primary { background: var(--primary); color: var(--onp); }
+.btn.tonal { background: var(--pc); color: var(--onpc); }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: .45; }
+
+/* Campos */
+.field { display: block; width: 100%; min-height: 50px; padding: 12px 14px; border-radius: var(--r-field);
+  border: 1px solid var(--line); background: var(--surface); font-size: 17px; }
+.field:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+
+/* Logo */
+.logo { width: 72px; height: 72px; border-radius: 18px; display: block; }
+
+/* Avisos */
+.note { border-radius: var(--r-small); padding: 10px 12px; font-size: 13.5px; background: var(--waitbg); color: var(--wait); }
+.note.bad { background: var(--warnbg); color: var(--warn); }
+.sync { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--good); }
+.sync i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+.sync.off { color: var(--muted); }
+
+/* Colores de miembro (mismos que Android) */
+.m1 { --mc:#3f6fd8; } .m2 { --mc:#d9483b; } .m3 { --mc:#2e9d5b; } .m4 { --mc:#d9822b; }
+.av { width: 34px; height: 34px; border-radius: 50%; background: var(--mc, var(--primary)); color: #fff;
+  display: grid; place-items: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+
+/* Pasos para instalar */
+.steps { counter-reset: s; display: grid; gap: 10px; margin-top: 18px; }
+.steps li { list-style: none; counter-increment: s; display: flex; gap: 12px; align-items: flex-start;
+  background: var(--surface); border-radius: var(--r-card); padding: 12px 14px; }
+.steps li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: var(--onp);
+  display: grid; place-items: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.share-ic { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; }
+
+.spacer { flex: 1; }
+.mt8 { margin-top: 8px; } .mt16 { margin-top: 16px; } .mt24 { margin-top: 24px; }
+.muted { color: var(--muted); }
+.small { font-size: 12.5px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
