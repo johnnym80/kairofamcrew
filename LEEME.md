@@ -16,6 +16,9 @@ Sin compilar nada: HTML, CSS y JavaScript con el SDK de Firebase 13.4.0 cargado 
 | `js/i18n.js` | Textos en es, en, de y zh |
 | `js/firebase.js` | Conexión a Firebase con copia local de Firestore |
 | `js/firebase-config.js` | Configuración de la app web de Firebase |
+| `js/session.js` | Entrar a la familia y seguir la sesión (igual que Android) |
+| `js/qr.js` | Lector de QR con la cámara |
+| `vendor/jsQR.js` | Librería para leer QR (Apache 2.0) |
 | `i18n/*.json` | Textos sacados de los `strings.xml` de Android (mismas claves) |
 | `i18n/web.json` | Textos que solo existen en la versión web |
 | `icons/` | Ícono de Kairo Familia (K blanca, punto amarillo) |
@@ -27,3 +30,5 @@ GitHub Desktop → escribe un resumen → **Commit to main** → **Push origin**
 ## Entregas
 
 **Entrega 1 · 20 nov 2026 · Base.** Se instala en la pantalla de inicio (con instrucciones en iPhone), abre sin internet, aviso de versión nueva, idioma del teléfono y conexión a Firebase. Bienvenida con "Unirme a una familia".
+
+**Entrega 2 · 27 nov 2026 · Entrar a la familia.** Unirse escaneando el QR con la cámara (jsQR, en `vendor/`, licencia Apache 2.0) o escribiendo el código; "¿Quién eres?" solo como hijo o hija, sin cuenta; espera a que un admin acepte o "Ahora no"; entrada directa con el QR de "Conectar otro teléfono" (si ese miembro entra con Google, la web lo explica); el teléfono queda registrado en "Teléfonos de …" como iPhone; pantalla de teléfono desconectado. Textos sacados otra vez de los `strings.xml` actuales (ya con la v2). Mismas colecciones y reglas que Android: `invites`, `joinRequests`, `access`, `devices`, `users`.

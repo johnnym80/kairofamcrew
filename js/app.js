@@ -1,10 +1,16 @@
 // Kairo Familia · versión web para iPhone (PWA).
-// Entrega 1 (base): instalar, idioma, sin internet y conexión a Firebase.
+// Entrega 1: base. Entrega 2: entrar a la familia (LOG‑1, ENT‑4, LOG‑3, LOG‑5, LOG‑7).
 import { loadI18n, t } from './i18n.js';
 import { hasConfig, firebase } from './firebase.js';
+import {
+  follow, lookupInvite, joinAsChild, connectThisPhone, cancelWaiting, leaveDisconnected,
+  normalizeCode, prettyCode,
+} from './session.js';
+import { startScanner } from './qr.js';
 
 const root = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = sel => root.querySelector(sel);
 
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
   (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -14,13 +20,34 @@ const SKIP_KEY = 'kairo.installSkipped';
 
 const shareIcon = `<svg class="share-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
 
+// Estado de la pantalla
+let session = { kind: 'loading' };
+let view = null;          // pantalla local dentro de la bienvenida: 'join' | 'who'
+let joinTab = 'scan';
+let invite = null;
+let stopCamera = null;
+let lastCode = '';
+
+function camOff() { if (stopCamera) { stopCamera(); stopCamera = null; } }
+
 function netBadge() {
   return navigator.onLine
     ? `<span class="sync"><i></i>${esc(t('web_online'))}</span>`
     : `<span class="sync off"><i></i>${esc(t('web_offline'))}</span>`;
 }
 
-// Pantalla para instalar en la pantalla de inicio (solo en iPhone fuera de la app instalada).
+function errBox(key) {
+  return key ? `<p class="note bad mt16" role="alert">${esc(t(key))}</p>` : '';
+}
+
+function avatar(m, cls = '') {
+  const color = m?.color || 'var(--primary)';
+  const inner = m?.photoUrl ? `<img src="${esc(m.photoUrl)}" alt="">` : esc((m?.name || '?').trim().charAt(0).toUpperCase());
+  return `<span class="av ${cls}" style="background:${esc(color)}">${inner}</span>`;
+}
+
+// ---------- Pantallas ----------
+
 function installScreen() {
   root.innerHTML = `
   <main class="screen">
@@ -36,13 +63,17 @@ function installScreen() {
     <div class="spacer"></div>
     <button class="btn tonal block mt24" id="skip">${esc(t('web_install_skip'))}</button>
   </main>`;
-  root.querySelector('#skip').onclick = () => {
+  $('#skip').onclick = () => {
     try { sessionStorage.setItem(SKIP_KEY, '1'); } catch {}
-    route();
+    render();
   };
 }
 
-// LOG‑1 en la versión web: solo "Unirme a una familia" (los papás usan Android con Google).
+function loadingScreen() {
+  root.innerHTML = `<main class="screen center" style="align-items:center"><div class="spin" aria-label="…"></div></main>`;
+}
+
+// LOG‑1 en la web: solo "Unirme a una familia" (los papás usan Android con Google).
 function welcomeScreen() {
   root.innerHTML = `
   <main class="screen">
@@ -58,33 +89,222 @@ function welcomeScreen() {
     </button>
     <div class="spacer"></div>
   </main>`;
-  root.querySelector('#join').onclick = () => { location.hash = '#/unirme'; };
+  $('#join').onclick = () => { view = 'join'; joinTab = 'scan'; render(); };
 }
 
-function joinScreen() {
+// ENT‑4: escanear el QR o escribir el código.
+function joinScreen(error) {
+  camOff();
   root.innerHTML = `
   <main class="screen">
-    <div class="top"><button class="btn" id="back" aria-label="${esc(t('back'))}">←</button>${netBadge()}</div>
+    <div class="top"><button class="btn" id="back" aria-label="${esc(t('back'))}" style="padding:0 8px;font-size:22px">←</button>${netBadge()}</div>
     <h1 class="title mt8">${esc(t('join_title'))}</h1>
-    <p class="note mt16">${esc(t('web_next_delivery'))}</p>
+    <div class="seg" role="tablist">
+      <button role="tab" id="tScan" class="${joinTab === 'scan' ? 'on' : ''}">${esc(t('join_tab_scan'))}</button>
+      <button role="tab" id="tCode" class="${joinTab === 'code' ? 'on' : ''}">${esc(t('join_tab_code'))}</button>
+    </div>
+    ${joinTab === 'scan' ? `
+      <div class="cam" id="cam">
+        <video id="video" playsinline muted></video>
+        <div class="frame" hidden id="camFrame"></div>
+        <button class="btn primary" id="openCam">${esc(t('join_open_camera'))}</button>
+      </div>
+      <p class="sub" style="text-align:center">${esc(t('join_scan_hint'))}</p>
+    ` : `
+      <label class="lbl" for="code">${esc(t('join_code_label'))}</label>
+      <input class="field code-input" id="code" inputmode="text" autocapitalize="characters" autocomplete="one-time-code"
+        autocorrect="off" spellcheck="false" maxlength="11" placeholder="KX7‑Q4M">
+      <p class="small muted mt8" style="text-align:center">${esc(t('web_code_hint'))}</p>
+      <button class="btn primary block mt16" id="go" disabled>${esc(t('continue_button'))}</button>
+    `}
+    <div id="err">${errBox(error)}</div>
   </main>`;
-  root.querySelector('#back').onclick = () => history.back();
+
+  $('#back').onclick = () => { camOff(); view = null; render(); };
+  $('#tScan').onclick = () => { joinTab = 'scan'; joinScreen(); };
+  $('#tCode').onclick = () => { joinTab = 'code'; joinScreen(); };
+
+  if (joinTab === 'scan') {
+    const open = async () => {
+      $('#openCam').hidden = true;
+      try {
+        stopCamera = await startScanner($('#video'), text => { stopCamera = null; checkCode(text); });
+        $('#camFrame').hidden = false;
+      } catch {
+        $('#openCam').hidden = false;
+        $('#err').innerHTML = errBox('error_scanner');
+      }
+    };
+    $('#openCam').onclick = open;
+  } else {
+    const input = $('#code');
+    const go = $('#go');
+    input.oninput = () => {
+      const code = normalizeCode(input.value).slice(0, 9);
+      input.value = prettyCode(code);
+      go.disabled = !(code.length === 6 || code.length === 9);
+    };
+    input.onkeydown = e => { if (e.key === 'Enter' && !go.disabled) go.click(); };
+    go.onclick = () => checkCode(input.value);
+    if (lastCode) { input.value = lastCode; input.oninput(); }
+    setTimeout(() => input.focus(), 50);
+  }
+}
+
+async function checkCode(raw) {
+  camOff();
+  lastCode = prettyCode(normalizeCode(raw).slice(0, 9));
+  root.innerHTML = `<main class="screen center" style="align-items:center;gap:14px"><div class="spin"></div><p class="muted">${esc(t('web_checking'))}</p></main>`;
+  try {
+    const inv = await lookupInvite(raw);
+    if (inv.kind === 'device') {
+      await connectThisPhone(inv); // entra directo; follow() se encarga del resto
+      view = null;
+      start();
+      return;
+    }
+    invite = inv;
+    view = 'who';
+    whoScreen();
+  } catch (e) {
+    view = 'join';
+    joinScreen(e.key || 'error_generic');
+  }
+}
+
+// LOG‑3 en la web: solo "Soy hijo o hija", sin cuenta.
+function whoScreen(error) {
+  root.innerHTML = `
+  <main class="screen">
+    <div class="top"><button class="btn" id="back" aria-label="${esc(t('back'))}" style="padding:0 8px;font-size:22px">←</button><span class="muted small">${esc(invite.familyName)}</span></div>
+    <h1 class="title mt8">${esc(t('who_title'))}</h1>
+    <p class="sub">${esc(t('who_text'))}</p>
+    <div class="choice">
+      <div class="big-ic" style="width:44px;height:44px;font-size:22px" aria-hidden="true">🧒</div>
+      <div class="txt"><div class="t" style="font-weight:600">${esc(t('who_child'))}</div><div class="s small muted">${esc(t('who_child_sub'))}</div></div>
+    </div>
+    <label class="lbl" for="name">${esc(t('who_name_label'))}</label>
+    <input class="field" id="name" maxlength="40" autocomplete="given-name" placeholder="${esc(t('who_name_field'))}">
+    <div id="err">${errBox(error)}</div>
+    <div class="spacer"></div>
+    <button class="btn primary block mt24" id="ask" disabled>${esc(t('who_request'))}</button>
+  </main>`;
+  const name = $('#name');
+  const ask = $('#ask');
+  name.oninput = () => { ask.disabled = !name.value.trim(); };
+  name.onkeydown = e => { if (e.key === 'Enter' && !ask.disabled) ask.click(); };
+  $('#back').onclick = () => { view = 'join'; render(); };
+  ask.onclick = async () => {
+    ask.disabled = true;
+    try {
+      await joinAsChild(invite, name.value);
+      view = null;
+      start();
+    } catch (e) {
+      whoScreen(e.key || 'error_generic');
+      $('#name').value = name.value;
+    }
+  };
+  setTimeout(() => name.focus(), 50);
+}
+
+// Espera a que un admin acepte, o "Ahora no".
+function waitingScreen(s) {
+  root.innerHTML = s.declined ? `
+  <main class="screen">
+    <div class="spacer"></div>
+    <div class="big-ic" aria-hidden="true">🙅</div>
+    <h1 class="title mt16">${esc(t('wait_declined_title'))}</h1>
+    <p class="sub">${esc(t('wait_declined_text'))}</p>
+    <div class="spacer"></div>
+    <button class="btn tonal block" id="back">${esc(t('wait_back_to_start'))}</button>
+  </main>` : `
+  <main class="screen">
+    <div class="top"><span></span>${netBadge()}</div>
+    <div class="spacer"></div>
+    <div class="spin"></div>
+    <h1 class="title mt16">${esc(t('wait_title'))}</h1>
+    <p class="sub">${esc(t('wait_text', s.familyName))}</p>
+    <div class="spacer"></div>
+    <button class="btn tonal block" id="back">${esc(t('wait_cancel'))}</button>
+  </main>`;
+  $('#back').onclick = async () => {
+    $('#back').disabled = true;
+    await cancelWaiting();
+    location.reload();
+  };
+}
+
+// LOG‑7
+function disconnectedScreen(s) {
+  root.innerHTML = `
+  <main class="screen">
+    <div class="spacer"></div>
+    <div class="big-ic" aria-hidden="true">📵</div>
+    <h1 class="title mt16">${esc(t('disc_title'))}</h1>
+    <p class="sub">${esc(t('disc_text', s.familyName))}</p>
+    <p class="sub">${esc(t('disc_hint'))}</p>
+    <div class="spacer"></div>
+    <button class="btn primary block" id="scan">${esc(t('disc_scan'))}</button>
+    <button class="btn tonal block mt8" id="leave">${esc(t('disc_leave'))}</button>
+  </main>`;
+  // Firestore quedó cerrado al desconectar: se recarga la app limpia.
+  $('#scan').onclick = () => { leaveDisconnected(); sessionStorage.setItem('kairo.openJoin', '1'); location.reload(); };
+  $('#leave').onclick = () => { leaveDisconnected(); location.reload(); };
+}
+
+// Ya dentro. El Inicio del hijo llega con la sección 3.
+function joinedScreen(s) {
+  root.innerHTML = `
+  <main class="screen">
+    <div class="top"><span class="muted small">${esc(s.familyName)}</span>${netBadge()}</div>
+    <div class="spacer"></div>
+    ${avatar(s.me, 'lg')}
+    <h1 class="title mt16">${esc(t('web_joined_title', s.familyName))}</h1>
+    <p class="sub">${esc(s.me.name)}</p>
+    <p class="note mt16">${esc(t('web_next_delivery'))}</p>
+    <div class="spacer"></div>
+  </main>`;
 }
 
 function noConfigScreen() {
   root.innerHTML = `<main class="screen center"><p class="note bad">${esc(t('web_no_config'))}</p></main>`;
 }
 
-function route() {
+// ---------- Qué pantalla toca ----------
+
+function render() {
   if (!hasConfig()) return noConfigScreen();
   let skipped = false;
   try { skipped = sessionStorage.getItem(SKIP_KEY) === '1'; } catch {}
   if (isIOS && !isStandalone && !skipped) return installScreen();
-  if (location.hash === '#/unirme') return joinScreen();
-  return welcomeScreen();
+
+  switch (session.kind) {
+    case 'loading': return loadingScreen();
+    case 'waiting': return waitingScreen(session);
+    case 'disconnected': return disconnectedScreen(session);
+    case 'active': return joinedScreen(session);
+    default:
+      if (view === 'join') return joinScreen();
+      if (view === 'who' && invite) return whoScreen();
+      return welcomeScreen();
+  }
 }
 
-// Aviso cuando hay versión nueva del service worker.
+function onState(s) {
+  const prev = session.kind;
+  session = s;
+  // No interrumpir a quien está escribiendo el código o su nombre.
+  if (s.kind === 'welcome' && prev === 'welcome' && view) return;
+  render();
+}
+
+function start() {
+  follow(onState).catch(err => { console.error(err); onState({ kind: 'welcome' }); });
+}
+
+// ---------- Versión nueva ----------
+
 function showUpdate(reg) {
   const bar = document.createElement('div');
   bar.className = 'note';
@@ -110,14 +330,17 @@ async function registerSW() {
   });
 }
 
-async function start() {
+async function boot() {
   await loadI18n();
-  route();
-  window.addEventListener('hashchange', route);
-  window.addEventListener('online', route);
-  window.addEventListener('offline', route);
   registerSW().catch(() => {});
-  if (hasConfig()) firebase().catch(err => console.error('Firebase', err));
+  if (!hasConfig()) return render();
+  try { if (sessionStorage.getItem('kairo.openJoin') === '1') { sessionStorage.removeItem('kairo.openJoin'); view = 'join'; } } catch {}
+  render();
+  const netChange = () => { if (['welcome', 'waiting', 'active'].includes(session.kind) && !view) render(); };
+  window.addEventListener('online', netChange);
+  window.addEventListener('offline', netChange);
+  await firebase().catch(err => console.error('Firebase', err));
+  start();
 }
 
-start();
+boot();

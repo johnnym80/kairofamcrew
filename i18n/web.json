@@ -12,7 +12,11 @@
     "web_next_delivery": "Esta parte llega en la siguiente entrega.",
     "web_no_config": "Falta la configuración de Firebase en js/firebase-config.js.",
     "web_update_ready": "Hay una versión nueva de Kairo",
-    "web_update_now": "Actualizar"
+    "web_update_now": "Actualizar",
+    "web_google_member": "Este QR es de un adulto que entra con Google. En el iPhone, Kairo es para los hijos.",
+    "web_joined_title": "Ya estás en %1$s",
+    "web_checking": "Revisando…",
+    "web_code_hint": "6 o 9 letras y números, como KX7‑Q4M"
   },
   "en": {
     "web_install_title": "Install Kairo on your iPhone",
@@ -27,7 +31,11 @@
     "web_next_delivery": "This part comes in the next delivery.",
     "web_no_config": "The Firebase settings are missing in js/firebase-config.js.",
     "web_update_ready": "A new version of Kairo is ready",
-    "web_update_now": "Update"
+    "web_update_now": "Update",
+    "web_google_member": "This QR belongs to an adult who signs in with Google. On iPhone, Kairo is for the kids.",
+    "web_joined_title": "You’re in %1$s",
+    "web_checking": "Checking…",
+    "web_code_hint": "6 or 9 letters and numbers, like KX7‑Q4M"
   },
   "de": {
     "web_install_title": "Installiere Kairo auf deinem iPhone",
@@ -42,7 +50,11 @@
     "web_next_delivery": "Dieser Teil kommt mit der nächsten Lieferung.",
     "web_no_config": "Die Firebase-Einstellungen fehlen in js/firebase-config.js.",
     "web_update_ready": "Eine neue Version von Kairo ist da",
-    "web_update_now": "Aktualisieren"
+    "web_update_now": "Aktualisieren",
+    "web_google_member": "Dieser QR gehört einem Erwachsenen, der sich mit Google anmeldet. Auf dem iPhone ist Kairo für die Kinder.",
+    "web_joined_title": "Du bist jetzt bei %1$s",
+    "web_checking": "Wird geprüft …",
+    "web_code_hint": "6 oder 9 Buchstaben und Zahlen, z. B. KX7‑Q4M"
   },
   "zh": {
     "web_install_title": "在 iPhone 上安装 Kairo",
@@ -57,6 +69,10 @@
     "web_next_delivery": "这部分会在下一次交付中完成。",
     "web_no_config": "js/firebase-config.js 中缺少 Firebase 设置。",
     "web_update_ready": "Kairo 有新版本",
-    "web_update_now": "更新"
+    "web_update_now": "更新",
+    "web_google_member": "此二维码属于使用 Google 登录的成年人。在 iPhone 上，Kairo 供孩子使用。",
+    "web_joined_title": "你已加入 %1$s",
+    "web_checking": "正在检查…",
+    "web_code_hint": "6 或 9 位字母和数字，例如 KX7‑Q4M"
   }
 }

@@ -1,9 +1,9 @@
 // Service worker de Kairo: guarda la app para que abra sin internet.
 // Al cambiar cualquier archivo, sube VERSION para que el iPhone baje la nueva.
-const VERSION = 'kairo-web-1';
+const VERSION = 'kairo-web-2';
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
-  'js/app.js', 'js/i18n.js', 'js/firebase.js', 'js/firebase-config.js',
+  'js/app.js', 'js/i18n.js', 'js/firebase.js', 'js/firebase-config.js', 'js/session.js', 'js/qr.js', 'vendor/jsQR.js',
   'i18n/es.json', 'i18n/en.json', 'i18n/de.json', 'i18n/zh.json', 'i18n/web.json',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
 ];
