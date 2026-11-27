@@ -1,6 +1,6 @@
 // Service worker de Kairo: guarda la app para que abra sin internet y muestra los avisos push.
 // Al cambiar cualquier archivo, sube VERSION para que el iPhone baje la nueva.
-const VERSION = 'kairo-web-5';
+const VERSION = 'kairo-web-6';
 // La copia de la familia (/) y la de prueba (/dev/) viven en el mismo sitio:
 // cada una usa sus propios cachés para no borrarse entre sí.
 const PREFIX = 'kairo:' + self.registration.scope + ':';
@@ -242,6 +242,11 @@ function textOf(d, data) {
     case 'goal_reached': return [t('notices_goal_reached', a(0), a(1)), t('push_goal_reached_text')];
     case 'nudge': return [t('push_nudge', a(0), a(1)), a(2) ? `«${a(2)}»` : ''];
     case 'nudge_ack': return [t('push_nudge_ack', a(0)), a(1)];
+    case 'reminder': {
+      const which = { '60': 'reminder_in_1h', '5': 'reminder_in_5min', '0': 'reminder_now', '1d': 'reminder_tomorrow',
+        slot_morning: 'reminder_slot_morning', slot_afternoon: 'reminder_slot_afternoon', slot_night: 'reminder_slot_night' }[a(1)];
+      return [a(0), [which ? t(which) : '', a(2)].filter(Boolean).join(' · ')];
+    }
     case 'exp_due': return [t('push_exp_due', [a(0), a(1)].filter(Boolean).join(' · ')), a(2)];
     default: return [data.title || '', data.text || ''];
   }

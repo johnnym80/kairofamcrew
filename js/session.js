@@ -3,6 +3,8 @@
 import { firebase, IS_DEV } from './firebase.js';
 
 const LOCAL_KEY = IS_DEV ? 'kairo.dev.local' : 'kairo.local';
+// appVersion de los teléfonos web: la Function de recordatorios los encuentra por el "web" del inicio.
+export const WEB_VERSION = 'web-5';
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin I, L, O, 0 ni 1, como Android
 
 // ---------- Lo guardado en este teléfono ----------
@@ -282,11 +284,11 @@ async function registerDevice(ref, uid, memberId) {
     const snap = await fs.getDoc(ref).catch(() => null);
     if (!snap || !snap.exists()) {
       await fs.setDoc(ref, {
-        uid, memberId, type: 'phone', model: deviceModel(),
+        uid, memberId, type: 'phone', model: deviceModel(), appVersion: WEB_VERSION,
         connectedAt: fs.serverTimestamp(), lastActiveAt: fs.serverTimestamp(), revoked: false,
       });
     } else if (snap.data().revoked !== true) {
-      await fs.updateDoc(ref, { lastActiveAt: fs.serverTimestamp(), model: deviceModel() });
+      await fs.updateDoc(ref, { lastActiveAt: fs.serverTimestamp(), model: deviceModel(), appVersion: WEB_VERSION });
     }
   } catch {}
 }

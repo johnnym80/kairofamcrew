@@ -54,6 +54,9 @@ export async function renderSettings(root) {
       </div>
       <p class="foot">${esc(t('notif_note'))}</p>
 
+      <div class="lbl">${esc(t('settings_reminders'))}</div>
+      <div class="card list">${['standard', 'at_time', 'day_before'].map(v => `<label class="switch-row"><span><b>${esc(t('rem_style_' + v))}</b><small>${esc(t('rem_style_' + v + '_sub'))}</small></span><input type="radio" name="rem" value="${v}" ${style === v ? 'checked' : ''}></label>`).join('')}</div>
+
       <div class="lbl">${esc(t('enfoque_title'))}</div>
       <div class="card list">
         <label class="switch-row"><span><b>${esc(t('enfoque_toggle'))}</b><small>${esc(t('enfoque_toggle_sub'))}</small></span><input type="checkbox" id="enf" ${enf.enabled ? 'checked' : ''}></label>
@@ -80,6 +83,7 @@ export async function renderSettings(root) {
       c.checked ? now.delete(c.dataset.kind) : now.add(c.dataset.kind);
       save({ off: [...now] });
     });
+    root.querySelectorAll('input[name=rem]').forEach(r => r.onchange = () => save({ reminderStyle: r.value }));
     root.querySelector('#quiet').onchange = e => { save({ quietOn: e.target.checked }); root.querySelector('#quietTimes').hidden = !e.target.checked; };
     root.querySelector('#qf').onchange = e => save({ quietFrom: e.target.value });
     root.querySelector('#qt').onchange = e => save({ quietTo: e.target.value });

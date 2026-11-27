@@ -48,3 +48,5 @@ Sin compilar nada: HTML, CSS y JavaScript con el SDK de Firebase 13.4.0 cargado 
 Archivos nuevos: `js/ui.js`, `js/data.js`, `js/logic.js`, `js/push.js` y `js/screens/` (home, tasks, calendar, notices, requests, more, focus, settings).
 
 Pendiente: los recordatorios antes de una tarea o cita. Android los programa en el teléfono; un iPhone no puede hacerlo desde la web sin internet, así que hará falta una Function que los mande como push.
+
+**Entrega 4 · 27 nov 2026 · Recordatorios.** Los teléfonos web se registran con `appVersion: "web-5"`. En el proyecto Android, `firebase/functions/webreminders.js` (Function `webReminders`, cada 2 minutos) manda por push los recordatorios de tareas y citas con las mismas reglas que Android (1 h, 5 min y a la hora; franjas; un día antes). En Ajustes se elige el estilo. `sendPush` ahora manda los avisos web con prioridad alta.
