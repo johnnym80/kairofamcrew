@@ -5,6 +5,9 @@ import { firebase } from '../firebase.js';
 import { setLang, currentLang } from '../i18n.js';
 import { enablePush, pushPermission, pushSupported, hasVapid } from '../push.js';
 
+// 28 nov: la misma versión que Android (build.gradle.kts). Se sube junto con cada entrega.
+export const APP_VERSION = '2.2.0';
+
 // Tipos de aviso de un hijo (NoticeKind.forKids + recordatorio de los papás).
 const KID_KINDS = ['assigned', 'appt', 'trip', 'answer', 'help', 'goal'];
 const THEME_KEY = 'kairo.theme';
@@ -73,7 +76,7 @@ export async function renderSettings(root) {
           <select class="field sm" id="lang"><option value="">${esc(t('lang_system'))}</option>${[['es', 'Español'], ['en', 'English'], ['de', 'Deutsch'], ['zh', '中文']].map(([v, n]) => `<option value="${v}" ${langSaved === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       </div>
       <p class="foot">${esc(t('settings_sync_sub'))}</p>
-      <p class="foot">${esc(t('settings_credits'))} · web</p>
+      <p class="foot">${esc(t('settings_credits', APP_VERSION))} · web</p>
     </main>`;
 
     const save = fields => firebase().then(({ db, fs }) => fs.setDoc(fs.doc(db, 'families', state.fid, 'members', me.id, 'private', 'notifs'),
