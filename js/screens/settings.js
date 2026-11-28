@@ -97,8 +97,8 @@ export async function renderSettings(root) {
       e.target.disabled = true;
       try {
         const r = await enablePush();
-        if (r !== 'granted') toast(t(r === 'denied' ? 'web_push_denied' : 'web_push_unsupported'));
-      } catch { toast(t('error_generic')); }
+        if (r !== 'granted') toast(t(r === 'denied' ? 'web_push_denied' : r === 'default' ? 'web_push_blocked' : 'web_push_unsupported'), 6000);
+      } catch (err) { console.error('push', err); toast(t('error_generic')); }
       draw();
     });
     root.querySelector('#photo').onchange = e => uploadPhoto(e.target.files?.[0]);
@@ -129,5 +129,5 @@ async function uploadPhoto(file) {
     await st.uploadBytes(ref, blob, { contentType: 'image/jpeg' });
     const url = await st.getDownloadURL(ref);
     await fs.updateDoc(fs.doc(db, 'families', state.fid, 'members', state.me.id), { photoUrl: url });
-  } catch { toast(t('error_generic')); }
+  } catch (err) { console.error('photo', err); toast(t('error_generic')); }
 }

@@ -106,14 +106,14 @@ export function weekStart(dayStr = today()) {
 
 // ---------- Hojas y avisos breves ----------
 
-export function toast(text) {
+export function toast(text, ms = 3200) {
   document.querySelector('.toast')?.remove();
   const el = document.createElement('div');
   el.className = 'toast';
   el.setAttribute('role', 'status');
   el.textContent = text;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 3200);
+  setTimeout(() => el.remove(), ms);
 }
 
 /** Hoja que sube desde abajo. Devuelve el elemento y una función para cerrarla. */

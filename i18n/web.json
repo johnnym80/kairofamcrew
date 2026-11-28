@@ -41,7 +41,8 @@
     "web_request_sent": "Listo. Tus papás ya lo vieron en sus avisos.",
     "web_task_done_toast": "¡Bien hecho! Tarea completada.",
     "web_what": "Qué",
-    "web_you_carry": "Lo llevas tú"
+    "web_you_carry": "Lo llevas tú",
+    "web_push_blocked": "El navegador no mostró la pregunta. Toca la campanita tachada en la barra de dirección y elige Permitir, o instala Kairo en la pantalla de inicio y vuelve a intentar."
   },
   "en": {
     "web_install_title": "Install Kairo on your iPhone",
@@ -85,7 +86,8 @@
     "web_request_sent": "Done. Your parents can see it now.",
     "web_task_done_toast": "Nice work! Task done.",
     "web_what": "What",
-    "web_you_carry": "You take it"
+    "web_you_carry": "You take it",
+    "web_push_blocked": "The browser didn't show the question. Tap the crossed out bell in the address bar and choose Allow, or add Kairo to your Home Screen and try again."
   },
   "de": {
     "web_install_title": "Installiere Kairo auf deinem iPhone",
@@ -129,7 +131,8 @@
     "web_request_sent": "Erledigt. Deine Eltern sehen es jetzt.",
     "web_task_done_toast": "Gut gemacht! Aufgabe erledigt.",
     "web_what": "Was",
-    "web_you_carry": "Du nimmst es mit"
+    "web_you_carry": "Du nimmst es mit",
+    "web_push_blocked": "Der Browser hat die Frage nicht angezeigt. Tippe auf die durchgestrichene Glocke in der Adressleiste und wähle Zulassen, oder füge Kairo zum Startbildschirm hinzu und versuche es erneut."
   },
   "zh": {
     "web_install_title": "在 iPhone 上安装 Kairo",
@@ -173,6 +176,7 @@
     "web_request_sent": "好了，爸妈已经能看到了。",
     "web_task_done_toast": "做得好！任务完成。",
     "web_what": "什么",
-    "web_you_carry": "你来带"
+    "web_you_carry": "你来带",
+    "web_push_blocked": "浏览器没有显示询问。请点地址栏里划掉的铃铛并选择允许，或把 Kairo 添加到主屏幕后再试。"
   }
 }
