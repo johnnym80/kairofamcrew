@@ -146,6 +146,7 @@ function askCard() {
   <a class="row mt8" href="#/pedidos"><span class="txt"><span class="t">${esc(waiting ? t('kid_my_requests_n', waiting) : t('kid_my_requests'))}</span></span><span class="chev">›</span></a>`;
 }
 
+// 28 nov: mismo orden que Android (Accesos, Citas de hoy, Hoy se come, Próximo viaje, Tareas)
 function familyView(sl) {
   const me = state.me.id;
   const d = today();
@@ -170,14 +171,14 @@ function familyView(sl) {
     <div class="lbl">${esc(t('kid_today_home'))}</div>
     <div class="card list">${todayAppts.length ? todayAppts.map(a => apptRow({ ...a, on: d }, me)).join('') : `<p class="empty">${esc(t('kid_nothing_today'))}</p>`}</div>
     ${mealToday()}
+    ${trip ? `<div class="lbl">${esc(t('trips_next'))}<span>${esc(tripIn > 0 ? t('trip_in_days', tripIn) : '')}</span></div>
+      <a class="trip card" href="#/viaje/${esc(trip.id)}"><b>${ic(trip.icon || 'plane', 22)} ${esc(trip.title)}</b><small>${esc(t('kid_trip_sub'))}</small></a>` : ''}
     ${myTasksCard(mine, sl, t('kid_tasks_today'))}
     <div class="lbl">${esc(t('kid_family_progress'))}</div>
     <div class="card list">${progress}</div>
     ${state.family?.rankingVisible !== false && rankers.length > 1 ? `
       <div class="lbl">${esc(t('kid_ranking'))}</div>
       <div class="card list">${rankers.map((r, i) => `<div class="who">${avatar(r.m, 30)}<div class="n">${esc(r.m.name)}</div><b class="pts">${r.p} ${ic('star', 14)}</b>${i === 0 && r.p > 0 ? ic('trophy', 18) : ''}</div>`).join('')}</div>` : ''}
-    ${trip ? `<div class="lbl">${esc(t('trips_next'))}<span>${esc(tripIn > 0 ? t('trip_in_days', tripIn) : '')}</span></div>
-      <a class="trip card" href="#/viaje/${esc(trip.id)}"><b>${ic(trip.icon || 'plane', 22)} ${esc(trip.title)}</b><small>${esc(t('kid_trip_sub'))}</small></a>` : ''}
     <p class="foot">${esc(t('kid_privacy', state.me.name))}</p>`;
 }
 

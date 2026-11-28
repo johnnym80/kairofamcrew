@@ -1,6 +1,6 @@
 // Service worker de Kairo: guarda la app para que abra sin internet y muestra los avisos push.
 // Al cambiar cualquier archivo, sube VERSION para que el iPhone baje la nueva.
-const VERSION = 'kairo-web-11';
+const VERSION = 'kairo-web-12';
 // La copia de la familia (/) y la de prueba (/dev/) viven en el mismo sitio:
 // cada una usa sus propios cachés para no borrarse entre sí.
 const PREFIX = 'kairo:' + self.registration.scope + ':';
