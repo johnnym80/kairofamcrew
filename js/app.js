@@ -13,7 +13,7 @@ import { renderTasks, renderTaskDetail } from './screens/tasks.js';
 import { renderCalendar, renderApptDetail } from './screens/calendar.js';
 import { renderNotices } from './screens/notices.js';
 import { renderAsk, renderRequests, renderEditRequest } from './screens/requests.js';
-import { renderMenu, renderHealth, renderExpiries, renderTrips, renderTrip, stopScreen } from './screens/more.js';
+import { renderMenu, renderHealth, renderExpiries, renderTrips, renderTrip, renderShopping, renderMyGoals, renderAccessOrder, stopScreen } from './screens/more.js';
 import { renderStart, renderReorg, renderSplit, renderCapture } from './screens/focus.js';
 import { renderSettings, stopSettings, applyTheme } from './screens/settings.js';
 import { refreshPush } from './push.js';
@@ -308,6 +308,9 @@ function appScreen(force = false) {
     case 'menu': renderMenu(view); break;
     case 'salud': renderHealth(view); break;
     case 'vencimientos': renderExpiries(view); break;
+    case 'super': renderShopping(view); break;
+    case 'metas': renderMyGoals(view); break;
+    case 'ordenar': renderAccessOrder(view); break;
     case 'viajes': renderTrips(view); break;
     case 'viaje': renderTrip(view, args[0]); break;
     case 'empezar': renderStart(view); break;

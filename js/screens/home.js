@@ -74,13 +74,33 @@ function apptRow(a, me, { showDay = false } = {}) {
     <div class="info"><div class="t">${esc(a.title)}</div><div class="s">${esc(sub)}</div></div></a>`;
 }
 
+// v2 · 27 nov, igual que Android: Menú, Súper, Documentos (solo los suyos), Mi salud, Metas y Ordenar,
+// en filas de 4. Cada quien los acomoda en «Ordenar» (se guarda en private/home, el mismo de Android).
+export const KID_ACCESS = ['menu', 'super', 'docs', 'health', 'goals'];
+export const ACCESS_LOOK = {
+  menu: { icon: 'fork', label: 'access_menu', href: '#/menu' },
+  super: { icon: 'cart', label: 'access_super', href: '#/super' },
+  docs: { icon: 'page', label: 'access_my_expiries', href: '#/vencimientos' },
+  health: { icon: 'stethoscope', label: 'access_my_health', href: '#/salud' },
+  goals: { icon: 'trophy', label: 'access_goals', href: '#/metas' },
+};
+export function accessOrder() {
+  const saved = (state.accessOrder || []).filter(x => KID_ACCESS.includes(x));
+  return [...new Set(saved), ...KID_ACCESS.filter(x => !saved.includes(x))];
+}
+
 function accesses() {
-  const pendingMenu = state.requests.some(r => r.kind === 'meal' && r.status === 'declined' && r.proposedDate);
+  const dots = {
+    menu: state.requests.some(r => r.kind === 'meal' && r.status === 'declined' && r.proposedDate),
+    goals: state.goals.some(g => g.memberId === state.me.id && g.status === 'reached'),
+  };
   return `<div class="lbl">${esc(t('access_title'))}</div>
   <div class="acc">
-    <a href="#/salud">${ic('stethoscope', 26)}<span>${esc(t('access_my_health'))}</span></a>
-    <a href="#/vencimientos">${ic('hourglass', 26)}<span>${esc(t('access_my_expiries'))}</span></a>
-    <a href="#/menu">${ic('fork', 26)}<span>${esc(t('access_menu'))}</span>${pendingMenu ? '<i class="reddot"></i>' : ''}</a>
+    ${accessOrder().map(id => {
+      const a = ACCESS_LOOK[id];
+      return `<a href="${a.href}">${ic(a.icon, 26)}<span>${esc(t(a.label))}</span>${dots[id] ? '<i class="reddot"></i>' : ''}</a>`;
+    }).join('')}
+    <a href="#/ordenar">${ic('memo', 26)}<span>${esc(t('access_order'))}</span></a>
   </div>`;
 }
 

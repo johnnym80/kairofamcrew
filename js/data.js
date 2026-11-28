@@ -9,7 +9,8 @@ export const state = {
   tasks: [], tasksLoaded: false,
   appts: [], apptsLoaded: false,
   goals: [], requests: [], notices: [], noticesLoaded: false,
-  menu: {}, trips: [],
+  menu: {}, trips: [], shopping: [],
+  accessOrder: [], // v2 · 27 nov: orden de los accesos de esta persona (private/home), el mismo de Android
   enfoque: { loaded: false, enabled: null, prioritiesPerDay: 3 },
 };
 
@@ -68,6 +69,12 @@ export async function startData(session) {
       const m = {}; s.docs.forEach(d => { m[d.id] = d.data(); }); state.menu = m; changed();
     }, () => {}),
     fs.onSnapshot(fam('trips'), s => { state.trips = s.docs.map(d => ({ id: d.id, ...d.data() })); changed(); }, () => {}),
+    fs.onSnapshot(fam('shopping'), s => { state.shopping = s.docs.map(d => ({ id: d.id, ...d.data() })); changed(); }, () => {}),
+    fs.onSnapshot(fs.doc(db, 'families', state.fid, 'members', me, 'private', 'home'), s => {
+      const o = s.exists() ? s.data().accessOrder : null;
+      state.accessOrder = Array.isArray(o) ? o.filter(x => typeof x === 'string') : [];
+      changed();
+    }, () => {}),
     fs.onSnapshot(fs.doc(db, 'families', state.fid, 'members', me, 'private', 'enfoque'), s => {
       const d = s.exists() ? s.data() : {};
       state.enfoque = { loaded: true, enabled: d.enabled ?? null, prioritiesPerDay: d.prioritiesPerDay ?? 3, ...d };
@@ -178,6 +185,15 @@ export async function nudgeAck(notice) {
   });
   batch.update(fs.doc(db, 'families', state.fid, 'notices', notice.id), { answered: true, read: true });
   await batch.commit();
+}
+
+/** v2 · Guarda el orden de los accesos de Inicio (vacío = el de siempre). */
+export async function saveAccessOrder(order) {
+  state.accessOrder = order;
+  changed();
+  const { db, fs } = await firebase();
+  await fs.setDoc(fs.doc(db, 'families', state.fid, 'members', state.me.id, 'private', 'home'),
+    { accessOrder: order, updatedAt: fs.serverTimestamp() }, { merge: true });
 }
 
 export async function setEnfoque(fields) {

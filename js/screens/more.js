@@ -1,8 +1,10 @@
-// Menú (MEN‑4), Mi salud (SAL‑9), Mis vencimientos (VEN‑4) y Viajes (VIA‑1, VIA‑2, VIA‑4) del hijo.
+// Menú (MEN‑4), Súper, Mi salud (SAL‑9), Mis documentos (VEN‑4), Metas, Ordenar accesos y Viajes (VIA‑1, VIA‑2, VIA‑4) del hijo.
 import { t, tp, esc, ic, avatar, fmtDate, fmtTime, timeParts, today, addDays, weekStart, daysBetween, nameOf, toast, sheet } from '../ui.js';
 import { state } from '../data.js';
 import { firebase } from '../firebase.js';
-import { nextAppts } from '../logic.js';
+import { nextAppts, activeGoal, goalProgress } from '../logic.js';
+import { saveAccessOrder } from '../data.js';
+import { KID_ACCESS, ACCESS_LOOK, accessOrder } from './home.js';
 
 const back = (href = '#/inicio') => `<a class="back" href="${href}" aria-label="${esc(t('back'))}">←</a>`;
 
@@ -119,6 +121,78 @@ export function renderExpiries(root) {
     list = s ? s.docs.map(x => ({ id: x.id, ...x.data() })).filter(e => e.date && !e.archived).sort((a, b) => a.date.localeCompare(b.date)) : [];
     draw();
   });
+}
+
+// ---------- v2 · Súper: la lista de la familia (solo ver); lo que pide el hijo va con un pedido ----------
+
+export function renderShopping(root) {
+  const items = state.shopping || [];
+  const pending = items.filter(i => !i.done).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+  const done = items.filter(i => i.done);
+  const row = (i, isDone) => {
+    const by = !isDone && i.addedBy ? nameOf(state.members, i.addedBy) : '';
+    return `<div class="row2"><span class="ico">${isDone ? '✓' : '○'}</span><span class="info"><span class="t"${isDone ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${esc(i.name)}</span>${by ? `<small>${esc(t('shop_added_by', by))}</small>` : ''}</span></div>`;
+  };
+  root.innerHTML = `<main class="screen app">
+    <div class="top">${back()}<h1 class="title" style="flex:1">${esc(t('shop_title'))}</h1></div>
+    <a class="btn tonal block mt8" href="#/pedir/super">${esc(t('kid_ask_super'))}</a>
+    ${!items.length ? `<p class="empty mt24">${esc(t('shop_empty'))}</p>` : ''}
+    ${pending.length ? `<div class="card list mt16">${pending.map(i => row(i, false)).join('')}</div>` : ''}
+    ${done.length ? `<div class="lbl">${esc(t('shop_bought', done.length))}</div><div class="card list">${done.map(i => row(i, true)).join('')}</div>` : ''}
+  </main>`;
+}
+
+// ---------- v2 · Mis metas (solo ver) ----------
+
+export function renderMyGoals(root) {
+  const g = activeGoal(state.goals, state.me.id);
+  const past = state.goals.filter(x => x.memberId === state.me.id && x.status === 'approved').slice(0, 10);
+  let card = `<p class="empty mt24">${esc(t('goals_mine_none'))}</p>`;
+  if (g) {
+    const target = g.target || 100;
+    const p = Math.min(goalProgress(g, state.me), target);
+    const reached = g.status === 'reached' || p >= target;
+    card = `<div class="goal card mt8"><b>${ic(g.icon || 'gift', 20)} ${esc(g.title)}</b>
+      <small>${esc(reached ? t('kid_goal_reached') : t('kid_goal_progress', p, target, target - p))}</small>
+      <div class="prog"><i style="width:${Math.round(100 * p / target)}%"></i></div></div>`;
+  }
+  root.innerHTML = `<main class="screen app">
+    <div class="top">${back()}<h1 class="title" style="flex:1">${esc(t('goals_mine'))}</h1></div>
+    <p class="sub">${esc(t('goals_mine_sub'))}</p>
+    ${card}
+    ${past.length ? `<div class="lbl">${esc(t('goals_mine_past'))}</div><div class="card list">${past.map(x =>
+      `<div class="row2"><span class="ico">${ic(x.icon || 'star', 20)}</span><span class="info"><span class="t">${esc(x.title)}</span></span><span class="pl ok">✓</span></div>`).join('')}</div>` : ''}
+  </main>`;
+}
+
+// ---------- v2 · Ordenar accesos (se guarda en private/home, el mismo orden que en Android) ----------
+
+export function renderAccessOrder(root) {
+  const order = accessOrder();
+  const custom = (state.accessOrder || []).length > 0;
+  root.innerHTML = `<main class="screen app">
+    <div class="top">${back()}<h1 class="title" style="flex:1">${esc(t('access_order_title'))}</h1></div>
+    <p class="sub">${esc(t('access_order_sub'))}</p>
+    <div class="card list mt8">${order.map((id, i) => {
+      const a = ACCESS_LOOK[id];
+      return `<div class="row2"><span class="ico">${ic(a.icon, 22)}</span><span class="info"><span class="t">${esc(t(a.label))}</span></span>
+        <button class="btn text sm" data-up="${i}" ${i === 0 ? 'disabled' : ''} aria-label="▲">▲</button>
+        <button class="btn text sm" data-down="${i}" ${i === order.length - 1 ? 'disabled' : ''} aria-label="▼">▼</button></div>`;
+    }).join('')}</div>
+    ${custom ? `<button class="btn text block mt16" id="reset">${esc(t('access_order_reset'))}</button>` : ''}
+  </main>`;
+  const move = (i, d) => {
+    const j = i + d;
+    if (j < 0 || j >= order.length) return;
+    const list = [...order];
+    [list[i], list[j]] = [list[j], list[i]];
+    saveAccessOrder(list).catch(() => {});
+    renderAccessOrder(root);
+  };
+  root.querySelectorAll('[data-up]').forEach(b => { b.onclick = () => move(Number(b.dataset.up), -1); });
+  root.querySelectorAll('[data-down]').forEach(b => { b.onclick = () => move(Number(b.dataset.down), 1); });
+  const r = root.querySelector('#reset');
+  if (r) r.onclick = () => { saveAccessOrder([]).catch(() => {}); renderAccessOrder(root); };
 }
 
 // ---------- Viajes (VIA‑1, VIA‑2, VIA‑4) ----------
