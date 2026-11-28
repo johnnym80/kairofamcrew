@@ -1,7 +1,7 @@
 // Menú (MEN‑4), Súper, Mi salud (SAL‑9), Mis documentos (VEN‑4), Metas, Ordenar accesos y Viajes (VIA‑1, VIA‑2, VIA‑4) del hijo.
 import { t, tp, esc, ic, avatar, fmtDate, fmtTime, timeParts, today, addDays, weekStart, daysBetween, nameOf, toast, sheet } from '../ui.js';
 import { state } from '../data.js';
-import { firebase } from '../firebase.js';
+import { firebase, storage } from '../firebase.js';
 import { nextAppts, activeGoal, goalProgress } from '../logic.js';
 import { saveAccessOrder } from '../data.js';
 import { KID_ACCESS, ACCESS_LOOK, accessOrder } from './home.js';
@@ -98,9 +98,100 @@ export function renderHealth(root) {
 }
 
 // ---------- Mis vencimientos (VEN‑4) ----------
+// 28 nov: tocar un documento con 📎 muestra sus fotos y su PDF.
+// Guardar fotos (las elegidas, como fotos), Descargar como PDF (las elegidas juntas en un PDF carta)
+// y el PDF que subieron los papás aparte. Nunca se juntan fotos con PDF. Todo se arma en el teléfono.
+
+const docCache = new Map(); // path → { url, blob, w, h }
+let jsPdfLoad = null;
+function loadJsPdf() {
+  jsPdfLoad ||= new Promise((ok, bad) => {
+    if (window.jspdf) return ok(window.jspdf);
+    const el = document.createElement('script');
+    el.src = 'vendor/jspdf.umd.min.js';
+    el.onload = () => ok(window.jspdf);
+    el.onerror = () => { jsPdfLoad = null; bad(new Error('jspdf')); };
+    document.head.appendChild(el);
+  });
+  return jsPdfLoad;
+}
+async function docUrl(path) {
+  const c = docCache.get(path) || {};
+  if (c.url) return c.url;
+  const { st, storage: sto } = await storage();
+  c.url = await st.getDownloadURL(st.ref(sto, path));
+  docCache.set(path, c);
+  return c.url;
+}
+/** Baja el archivo a la memoria (y el tamaño si es foto) para poder compartir sin esperar al tocar. */
+function docBlob(path, isImage) {
+  const c = docCache.get(path) || {};
+  docCache.set(path, c);
+  c.load ||= (async () => {
+    const { st, storage: sto } = await storage();
+    c.blob = await st.getBlob(st.ref(sto, path));
+    if (isImage) {
+      c.bytes = new Uint8Array(await c.blob.arrayBuffer());
+      const u = URL.createObjectURL(c.blob);
+      await new Promise(res => { const im = new Image(); im.onload = () => { c.w = im.naturalWidth; c.h = im.naturalHeight; res(); }; im.onerror = res; im.src = u; });
+      URL.revokeObjectURL(u);
+    }
+    return c;
+  })().catch(err => { c.load = null; c.blob = null; throw err; });
+  return c.load;
+}
+const safeName = s => (String(s || '').replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'Kairo').slice(0, 40);
+const sizeText = n => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+
+/** Comparte (iPhone: Guardar imagen / Guardar en Archivos) o, si no se puede, descarga. */
+async function shareOrDownload(files) {
+  if (navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ files }); } catch (e) { if (e?.name !== 'AbortError') throw e; }
+    return;
+  }
+  for (const f of files) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(f); a.download = f.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+}
+
+function photosToPdf(items) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'letter' });
+  const W = 612, H = 792, M = 36;
+  items.forEach((c, i) => {
+    if (i > 0) doc.addPage('letter');
+    const w = c.w || 1, h = c.h || 1;
+    const sc = Math.min((W - 2 * M) / w, (H - 2 * M) / h);
+    const dw = w * sc, dh = h * sc;
+    doc.addImage(c.bytes, 'JPEG', (W - dw) / 2, (H - dh) / 2, dw, dh, undefined, 'FAST');
+  });
+  return doc.output('blob');
+}
+
+function docFilesHtml(e, sel) {
+  const photos = (e.files || []).filter(f => f.type !== 'pdf');
+  const pdf = (e.files || []).find(f => f.type === 'pdf');
+  const n = photos.filter(f => sel.has(f.id)).length;
+  const all = n === photos.length;
+  return `<div class="docfiles">
+    ${photos.length ? `
+      <div class="thumbs">${photos.map(f => `<div class="th" data-view="${esc(f.path)}"><img data-src="${esc(f.path)}" alt="">
+        <button class="pick ${sel.has(f.id) ? 'on' : ''}" data-pick="${esc(f.id)}" aria-label="${esc(t('exp_select_all'))}">${sel.has(f.id) ? '✓' : ''}</button></div>`).join('')}</div>
+      <div class="selrow"><small>${esc(t('exp_select_hint'))}</small><button class="btn text sm" data-all="${all ? 0 : 1}">${esc(t(all ? 'exp_select_none' : 'exp_select_all'))}</button></div>
+      <button class="btn primary block" data-act="photos" ${n ? '' : 'disabled'}>${esc(t('exp_save_photos', n))}</button>
+      <button class="btn tonal block mt8" data-act="pdf" ${n ? '' : 'disabled'}>${esc(t('exp_save_as_pdf', n))}</button>` : ''}
+    ${pdf ? `<div class="row2 pdfrow">${ic('page', 24)}<span class="info"><span class="t">${esc(pdf.name || e.title + '.pdf')}</span>${pdf.size ? `<small>${esc(sizeText(pdf.size))}</small>` : ''}</span>
+      <button class="btn sm tonal" data-act="openpdf">${esc(t('exp_open'))}</button><button class="btn sm primary" data-act="dlpdf">${esc(t('exp_download'))}</button></div>` : ''}
+  </div>`;
+}
 
 export function renderExpiries(root) {
   let list = null;
+  let open = null;
+  const sel = new Map(); // id del documento → Set de fotos elegidas
   const draw = () => {
     root.innerHTML = `<main class="screen app">
       <div class="top">${back()}<h1 class="title" style="flex:1">${esc(t('access_my_expiries'))}</h1></div>
@@ -109,13 +200,95 @@ export function renderExpiries(root) {
       <div class="card list mt16">${list.map(e => {
         const days = daysBetween(today(), e.date);
         const renews = e.renewBy ? nameOf(state.members, e.renewBy) : '';
-        const sub = [fmtDate(e.date, { day: 'numeric', month: 'short', year: days > 300 ? 'numeric' : undefined }), renews ? t('web_renews', renews) : ''].filter(Boolean).join(' · ');
+        const nf = (e.files || []).length;
+        const sub = [fmtDate(e.date, { day: 'numeric', month: 'short', year: days > 300 ? 'numeric' : undefined }), renews ? t('web_renews', renews) : '', nf ? `📎 ${nf}` : ''].filter(Boolean).join(' · ');
         const right = days < 0 ? `<span class="pl bad">${esc(t('web_expired'))}</span>` : days <= 60 ? `<span class="pl wait">${esc(tp('web_days_left', days))}</span>` : '';
-        return `<div class="row2"><span class="info"><span class="t">${esc(e.title)}</span><small>${esc(sub)}</small></span>${right}</div>`;
+        const head = `<span class="info"><span class="t">${esc(e.title)}</span><small>${esc(sub)}</small></span>${right}`;
+        if (!nf) return `<div class="row2">${head}</div>`;
+        if (!sel.has(e.id)) sel.set(e.id, new Set((e.files || []).filter(f => f.type !== 'pdf').map(f => f.id)));
+        return `<div class="docitem"><button class="row2 tap" data-doc="${esc(e.id)}">${head}</button>${open === e.id ? docFilesHtml(e, sel.get(e.id)) : ''}</div>`;
       }).join('')}</div>`}
       <p class="foot">${esc(t('exp_mine_note'))}</p>
     </main>`;
+    bind();
   };
+
+  const bind = () => {
+    root.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => { open = open === b.dataset.doc ? null : b.dataset.doc; draw(); });
+    const e = list?.find(x => x.id === open);
+    if (!e) return;
+    const box = root.querySelector('.docfiles');
+    if (!box) return;
+    const s = sel.get(e.id);
+    const photos = (e.files || []).filter(f => f.type !== 'pdf');
+    const pdf = (e.files || []).find(f => f.type === 'pdf');
+    // Miniaturas y, de una vez, los archivos en memoria (el iPhone solo deja compartir justo al tocar)
+    box.querySelectorAll('img[data-src]').forEach(async img => { try { img.src = await docUrl(img.dataset.src); } catch {} });
+    photos.forEach(f => docBlob(f.path, true).catch(() => {}));
+    if (pdf) docBlob(pdf.path, false).catch(() => {});
+    if (photos.length) loadJsPdf().catch(() => {});
+
+    box.querySelectorAll('[data-pick]').forEach(b => b.onclick = ev => {
+      ev.stopPropagation();
+      const id = b.dataset.pick;
+      s.has(id) ? s.delete(id) : s.add(id);
+      draw();
+    });
+    box.querySelector('[data-all]')?.addEventListener('click', ev => {
+      photos.forEach(f => ev.currentTarget.dataset.all === '1' ? s.add(f.id) : s.delete(f.id));
+      draw();
+    });
+    box.querySelectorAll('[data-view]').forEach(th => th.onclick = async () => {
+      let url = '';
+      try { url = await docUrl(th.dataset.view); } catch { return toast(t('exp_dl_error')); }
+      const { close, el } = sheet(`<img class="docbig" src="${esc(url)}" alt="">`);
+      el.querySelector('img').onclick = close;
+    });
+
+    const chosen = () => photos.filter(f => s.has(f.id)).map(f => docCache.get(f.path));
+    const ready = items => items.length && items.every(c => c?.blob && c.bytes);
+    const act = async (fn, btn) => {
+      try { await fn(); }
+      catch (err) { console.error(err); toast(t('exp_dl_error')); }
+      finally { if (btn) btn.disabled = false; }
+    };
+    box.querySelectorAll('[data-act]').forEach(btn => btn.onclick = async () => {
+      const kind = btn.dataset.act;
+      if (kind === 'openpdf') {
+        // Se abre en el visor del iPhone (no hace falta bajarlo antes)
+        const w = window.open('', '_blank');
+        try { const u = await docUrl(pdf.path); if (w) w.location = u; else location.href = u; } catch { w?.close(); toast(t('exp_dl_error')); }
+        return;
+      }
+      btn.disabled = true;
+      if (kind === 'dlpdf') {
+        return act(async () => {
+          const c = await docBlob(pdf.path, false);
+          const name = safeName((pdf.name || e.title).replace(/\.pdf$/i, '')) + '.pdf';
+          await shareOrDownload([new File([c.blob], name, { type: 'application/pdf' })]);
+        }, btn);
+      }
+      let items = chosen();
+      if (!ready(items)) {
+        // Todavía bajando: se espera; en el iPhone puede pedir tocar otra vez
+        await Promise.all(photos.filter(f => s.has(f.id)).map(f => docBlob(f.path, true))).catch(() => {});
+        items = chosen();
+        if (!ready(items)) { btn.disabled = false; return toast(t('exp_dl_error')); }
+      }
+      const base = safeName(e.title);
+      if (kind === 'photos') {
+        return act(() => shareOrDownload(items.map((c, i) => new File([c.blob], `${base}_${i + 1}.jpg`, { type: 'image/jpeg' }))), btn);
+      }
+      if (kind === 'pdf') {
+        return act(async () => {
+          if (!window.jspdf) await loadJsPdf();
+          const blob = photosToPdf(items);
+          await shareOrDownload([new File([blob], `${base}.pdf`, { type: 'application/pdf' })]);
+        }, btn);
+      }
+    });
+  };
+
   draw();
   listen((db, fs) => fs.query(fs.collection(db, 'families', state.fid, 'expiries'), fs.where('memberId', '==', state.me.id)), s => {
     list = s ? s.docs.map(x => ({ id: x.id, ...x.data() })).filter(e => e.date && !e.archived).sort((a, b) => a.date.localeCompare(b.date)) : [];

@@ -128,6 +128,11 @@ body.no-scroll { overflow: hidden; }
 .top .tr a { display: flex; }
 .bell { position: relative; width: 38px; height: 38px; border-radius: 50%; background: var(--surface); display: grid !important; place-items: center; }
 .bell .dot { position: absolute; top: -2px; right: -2px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--warn); color: #fff; font-size: 10.5px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
+/* 28 nov: tu foto con el engrane de Ajustes */
+.me-set { position: relative; width: 42px; height: 42px; display: grid !important; place-items: center; border-radius: 50%; }
+.me-set .av { border: 0; }
+.me-set .gear { position: absolute; right: -1px; bottom: -1px; width: 18px; height: 18px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); color: var(--muted); display: grid; place-items: center; }
+.me-set .gear svg { width: 12px; height: 12px; }
 .stack { display: inline-flex; } .stack .av + .av { margin-left: -8px; }
 .av { border: 2px solid var(--bg); overflow: hidden; }
 .back { font-size: 22px; color: var(--on); text-decoration: none; padding: 6px 8px 6px 0; background: none; border: 0; }
@@ -258,3 +263,17 @@ a.btn { text-decoration: none; }
 a.row { text-decoration: none; color: var(--on); }
 
 .switch-row input[type=radio] { width: 22px; height: 22px; accent-color: var(--primary); flex-shrink: 0; }
+
+/* 28 nov: fotos y PDF de Mis documentos */
+.docitem + .docitem, .docitem + .row2, .row2 + .docitem { border-top: 1px solid var(--line); }
+button.row2.tap { width: 100%; background: none; text-align: left; font: inherit; }
+.docfiles { padding: 2px 0 14px; }
+.thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.thumbs .th { position: relative; flex: 0 0 100px; height: 100px; border-radius: 9px; overflow: hidden; background: var(--line); cursor: pointer; }
+.thumbs .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumbs .pick { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.88); border: 1.5px solid var(--muted); color: #fff; font-size: 13px; font-weight: 700; display: grid; place-items: center; }
+.thumbs .pick.on { background: var(--primary); border-color: var(--primary); }
+.selrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 8px; }
+.selrow small { color: var(--muted); font-size: 11.5px; }
+.pdfrow { margin-top: 10px; } .pdfrow .btn { white-space: nowrap; }
+.docbig { width: 100%; max-height: 78vh; object-fit: contain; border-radius: 9px; display: block; }

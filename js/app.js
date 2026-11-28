@@ -287,7 +287,7 @@ function appScreen(force = false) {
     root.innerHTML = `<div id="view"></div><nav class="nav" id="nav"></nav>`;
   }
   const view = root.querySelector('#view');
-  const tab = { inicio: 'inicio', avisos: 'inicio', pedidos: 'inicio', pedir: 'inicio', pedido: 'inicio', menu: 'inicio', salud: 'inicio', vencimientos: 'inicio', ajustes: 'inicio', empezar: 'inicio', agregar: 'inicio',
+  const tab = { inicio: 'inicio', avisos: 'inicio', pedidos: 'inicio', pedir: 'inicio', pedido: 'inicio', menu: 'inicio', salud: 'inicio', vencimientos: 'inicio', super: 'inicio', metas: 'inicio', ordenar: 'inicio', ajustes: 'inicio', empezar: 'inicio', agregar: 'inicio',
     calendario: 'calendario', cita: 'calendario', tareas: 'tareas', tarea: 'tareas', reorganizar: 'tareas', dividir: 'tareas', viajes: 'viajes', viaje: 'viajes' }[name] || 'inicio';
   root.querySelector('#nav').innerHTML = TABS.map(([k, label, glyph]) => `<a href="#/${k}" class="${tab === k ? 'on' : ''}"><i>${glyph}</i>${esc(t(label))}</a>`).join('');
   const y = changedRoute ? 0 : window.scrollY;

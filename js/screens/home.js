@@ -20,13 +20,14 @@ export function modeSwitch(view, id = 'mode') {
 
 export function header(title) {
   const unread = state.notices.filter(n => !n.read).length;
-  const others = state.members.filter(m => !m.removed);
+  // 28 nov: solo tu foto con el engrane (la familia se ve en Miembros, en el teléfono de un papá)
+  const me = state.members.find(m => m.id === state.me?.id) || state.me;
   return `<div class="top">
     <div class="hello"><small>${esc(fmtDate(today()))}</small><b>${esc(title)}</b>
       <div class="sync"><i></i> ${esc(state.family?.name || '')}</div></div>
     <div class="tr">
       <a class="bell" href="#/avisos" aria-label="${esc(t('notices_title'))}">${ic('bell', 22)}${unread ? `<span class="dot">${unread > 9 ? '9+' : unread}</span>` : ''}</a>
-      <a href="#/ajustes" aria-label="${esc(t('settings_title'))}">${avatarStack(others, 26)}</a>
+      <a class="me-set" href="#/ajustes" aria-label="${esc(t('settings_title'))}">${avatar(me, 38)}<span class="gear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span></a>
     </div>
   </div>`;
 }
