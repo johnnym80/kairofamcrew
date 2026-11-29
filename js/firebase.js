@@ -34,3 +34,13 @@ export async function firebase() {
   cache = { app, db, auth: a, authMod: auth, fs };
   return cache;
 }
+
+// 28 nov: Storage para ver y bajar las fotos y el PDF de Mis documentos.
+let storageMod = null;
+export async function storage() {
+  if (storageMod) return storageMod;
+  const { app } = await firebase();
+  const st = await import(`${SDK}/firebase-storage.js`);
+  storageMod = { st, storage: st.getStorage(app) };
+  return storageMod;
+}

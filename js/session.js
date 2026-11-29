@@ -3,6 +3,8 @@
 import { firebase, IS_DEV } from './firebase.js';
 
 const LOCAL_KEY = IS_DEV ? 'kairo.dev.local' : 'kairo.local';
+// appVersion de los teléfonos web: la Function de recordatorios los encuentra por el "web" del inicio.
+export const WEB_VERSION = 'web-5';
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // sin I, L, O, 0 ni 1, como Android
 
 // ---------- Lo guardado en este teléfono ----------
@@ -212,8 +214,11 @@ export async function follow(onState) {
   const unAccess = fs.onSnapshot(fs.doc(db, 'families', fid, 'access', uid), { includeMetadataChanges: true }, snap => {
     if (snap.exists()) {
       if (local().status !== 'active') setLocal({ status: 'active' });
-      fs.setDoc(fs.doc(db, 'users', uid), { familyId: fid, updatedAt: fs.serverTimestamp() }).catch(() => {});
-      if (!activeStarted) { activeStarted = true; followActive(fid, uid, snap.data(), onState); }
+      if (!activeStarted) {
+        activeStarted = true;
+        fs.setDoc(fs.doc(db, 'users', uid), { familyId: fid, updatedAt: fs.serverTimestamp() }).catch(() => {});
+        followActive(fid, uid, snap.data(), onState);
+      }
       return;
     }
     if (local().status === 'pending') return; // la espera la maneja la petición
@@ -279,11 +284,11 @@ async function registerDevice(ref, uid, memberId) {
     const snap = await fs.getDoc(ref).catch(() => null);
     if (!snap || !snap.exists()) {
       await fs.setDoc(ref, {
-        uid, memberId, type: 'phone', model: deviceModel(),
+        uid, memberId, type: 'phone', model: deviceModel(), appVersion: WEB_VERSION,
         connectedAt: fs.serverTimestamp(), lastActiveAt: fs.serverTimestamp(), revoked: false,
       });
     } else if (snap.data().revoked !== true) {
-      await fs.updateDoc(ref, { lastActiveAt: fs.serverTimestamp(), model: deviceModel() });
+      await fs.updateDoc(ref, { lastActiveAt: fs.serverTimestamp(), model: deviceModel(), appVersion: WEB_VERSION });
     }
   } catch {}
 }

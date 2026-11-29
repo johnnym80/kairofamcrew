@@ -11,4 +11,4 @@ export const firebaseConfig = {
 };
 
 // Llave para avisos push web (Cloud Messaging → Certificados push web). Se usa en la sección 4.
-export const vapidKey = "";
+export const vapidKey = "BCymqmWvzXaWpN_mYSTNufP7YSHceMcdBne3CSFV9CvfeL_KXfU-6gRadQ89uByPxwV5_JRzmnWatavJ7uC14JU";
