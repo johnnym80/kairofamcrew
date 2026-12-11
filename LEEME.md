@@ -50,3 +50,22 @@ Archivos nuevos: `js/ui.js`, `js/data.js`, `js/logic.js`, `js/push.js` y `js/scr
 Pendiente: los recordatorios antes de una tarea o cita. Android los programa en el teléfono; un iPhone no puede hacerlo desde la web sin internet, así que hará falta una Function que los mande como push.
 
 **Entrega 4 · 27 nov 2026 · Recordatorios.** Los teléfonos web se registran con `appVersion: "web-5"`. En el proyecto Android, `firebase/functions/webreminders.js` (Function `webReminders`, cada 2 minutos) manda por push los recordatorios de tareas y citas con las mismas reglas que Android (1 h, 5 min y a la hora; franjas; un día antes). En Ajustes se elige el estilo. `sendPush` ahora manda los avisos web con prioridad alta.
+
+**Entrega 5 · 6 dic 2026 · Rediseño moderno (3.0.0).** La web toma el mismo diseño nuevo de Android:
+* Letra Plus Jakarta Sans, guardada en `fonts/`.
+* Nuevos colores: fondo `#F4F6F5`, verde `#0B6E6B` y amarillo `#F2B33D`.
+* Tarjetas de 20 px, botones de 54 px, títulos de 28 en negrita y secciones de 17.
+* La barra de abajo es una píldora oscura flotante con íconos de línea: Inicio, Agenda, Tareas y Viajes. El + amarillo al centro abre la captura rápida.
+* En Inicio del hijo hay una tarjeta azul con sus puntos, su lugar en la familia y la meta. Las tareas hechas salen en verde con "+N ganados".
+* Los accesos llevan íconos de línea en cuadros de color.
+* Hay un aviso para girar el teléfono si se pone de lado.
+* Los textos se sacaron otra vez de los `strings.xml` de la 3.0.0.
+* `sw.js` se subió a `kairo-web-15`.
+
+**Entrega 6 · 7 dic 2026 · Hojas que suben y botón de atrás.**
+* El + de la barra ya no abre una pantalla nueva. Abre la captura rápida en una hoja que sube desde abajo, encima de la pantalla actual.
+* La pantalla de atrás se oscurece y se pone borrosa.
+* Todas las hojas usan la misma animación. Al cerrarlas bajan deslizándose y la pantalla de atrás se aclara.
+* Una hoja se cierra al tocar afuera, al arrastrar la manija hacia abajo, con su botón o al cambiar de pantalla.
+* El botón de atrás regresa a la pantalla anterior, no a Inicio.
+* `sw.js` se subió a `kairo-web-16`.

@@ -182,16 +182,19 @@ export function renderSplit(root, id) {
 
 // ---------- Captura rápida (IA‑6) ----------
 
-export function renderCapture(root) {
+export function renderCapture(root, { close } = {}) {
   let proposal = null, busy = false, failed = false, text = '';
+  // 7 dic: con [close] se dibuja dentro de la hoja que sube desde abajo (el + de la barra)
+  const inSheet = !!close;
   const draw = () => {
     const p = proposal;
     const askTo = p?.askTo ? state.members.find(m => m.id === p.askTo) : null;
-    root.innerHTML = `<main class="screen app">
-      <div class="top">${back('javascript:history.back()')}<h1 class="title" style="flex:1">${esc(t('ai_capture_title'))}</h1></div>
+    root.innerHTML = `<${inSheet ? 'div' : 'main class="screen app"'}>
+      ${inSheet ? `<div class="cap-top"><h2>${esc(t('ai_capture_title'))}</h2><button class="x" id="capX" aria-label="${esc(t('cancel'))}">✕</button></div>`
+        : `<div class="top">${back('javascript:history.back()')}<h1 class="title" style="flex:1">${esc(t('ai_capture_title'))}</h1></div>`}
       <p class="sub">${esc(t('ai_capture_sub_kid'))}</p>
       <textarea class="field mt16 capture" id="txt" rows="3" placeholder="${esc(t('ai_capture_hint_kid'))}">${esc(text)}</textarea>
-      ${!p ? `<button class="btn primary block mt8" id="go" ${busy ? 'disabled' : ''}>${esc(busy ? t('ai_capture_thinking') : t('ai_capture_go'))}</button>` : ''}
+      ${!p ? `<div class="two mt8"><a class="btn tonal" href="#/pedir/super">${esc(t('ai_capture_full_form'))}</a><button class="btn primary" id="go" ${busy || !text.trim() ? 'disabled' : ''}>${esc(busy ? t('ai_capture_thinking') : t('ai_capture_go'))}</button></div>` : ''}
       ${failed ? `<p class="note bad mt16">${esc(t('ai_capture_failed'))}</p>` : ''}
       ${p ? `<div class="proposal card mt16">
         <span class="ai-tag">✦ Kairo IA</span>
@@ -205,11 +208,12 @@ export function renderCapture(root) {
         <div class="two mt16"><button class="btn tonal" id="edit">${esc(t('ai_capture_edit'))}</button><button class="btn primary" id="ok">${esc(p.type === 'request' ? t('ai_capture_send_request') : t('ai_capture_create_task'))}</button></div>
       </div>
       <button class="btn text block mt8" id="again">${esc(t('ai_capture_again'))}</button>` : ''}
-      <a class="btn text block mt8" href="#/pedir/super">${esc(t('ai_capture_full_form'))}</a>
+      ${p ? `<a class="btn text block mt8" href="#/pedir/super">${esc(t('ai_capture_full_form'))}</a>` : ''}
       <p class="foot">${esc(t('ai_capture_foot_kid'))}</p>
-    </main>`;
+    </${inSheet ? 'div' : 'main'}>`;
+    root.querySelector('#capX')?.addEventListener('click', () => close());
     const txt = root.querySelector('#txt');
-    txt.oninput = () => { text = txt.value; };
+    txt.oninput = () => { text = txt.value; const g = root.querySelector('#go'); if (g && !busy) g.disabled = !text.trim(); };
     root.querySelector('#go')?.addEventListener('click', async () => {
       if (!text.trim()) return txt.focus();
       busy = true; failed = false; draw();
