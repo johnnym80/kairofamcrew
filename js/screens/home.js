@@ -1,5 +1,5 @@
 // Inicio del hijo: Familia (INI‑4 con los accesos de INI‑8) y Solo yo (INI‑5 con Enfoque, INI‑6 sin Enfoque).
-import { t, tp, esc, ic, avatar, avatarStack, fmtDate, fmtTime, timeParts, today, weekdayShort, monthShort, daysBetween, nameOf } from '../ui.js';
+import { t, tp, esc, ic, li, TILE, avatar, avatarStack, fmtDate, fmtTime, timeParts, today, weekdayShort, monthShort, daysBetween, nameOf } from '../ui.js';
 import { state } from '../data.js';
 import { yesterdayCard, bindYesterday, dayStyleCard, bindDayStyle } from './focus.js';
 import {
@@ -53,7 +53,7 @@ function taskRow(task, sl, { showWho = false } = {}) {
     <span class="chk ${task.done ? 'on' : ''}" aria-hidden="true">${task.done ? '✓' : ''}</span>
     <span class="n"><span class="tt">${esc(task.title)}</span>${sub.length ? `<small>${esc(sub.join(' · '))}</small>` : ''}</span>
     ${who.length ? `<span class="stack">${who.map(m => avatar(m, 22)).join('')}</span>` : ''}
-    ${pts > 0 ? `<span class="pl">+${pts} ${ic('star', 14)}</span>` : ''}
+    ${pts > 0 ? (task.done ? `<span class="won">${esc(t('kid_points_earned', pts))}</span>` : `<span class="pl">+${pts} ${ic('star', 14)}</span>`) : ''}
   </a>`;
 }
 
@@ -99,9 +99,10 @@ function accesses() {
   <div class="acc">
     ${accessOrder().map(id => {
       const a = ACCESS_LOOK[id];
-      return `<a href="${a.href}">${ic(a.icon, 26)}<span>${esc(t(a.label))}</span>${dots[id] ? '<i class="reddot"></i>' : ''}</a>`;
+      const [bg, fg] = TILE[id] || TILE.home;
+      return `<a href="${a.href}"><span class="tile" style="background:${bg};color:${fg}">${li(id, 22)}</span><span>${esc(t(a.label))}</span>${dots[id] ? '<i class="reddot"></i>' : ''}</a>`;
     }).join('')}
-    <a href="#/ordenar">${ic('memo', 26)}<span>${esc(t('access_order'))}</span></a>
+    <a href="#/ordenar"><span class="tile" style="background:var(--s2);color:var(--muted)">${li('sort', 22)}</span><span>${esc(t('access_order'))}</span></a>
   </div>`;
 }
 
@@ -144,6 +145,28 @@ function askCard() {
     <a class="stat" href="#/pedir/permiso">${ic('raise_hand', 26)}<span>${esc(t('kid_ask_permission'))}</span></a>
   </div>
   <a class="row mt8" href="#/pedidos"><span class="txt"><span class="t">${esc(waiting ? t('kid_my_requests_n', waiting) : t('kid_my_requests'))}</span></span><span class="chev">›</span></a>`;
+}
+
+// 3.0.0 · tarjeta azul de puntos del hijo (igual que Android: puntos, lugar y meta)
+function kidHero() {
+  const me = state.members.find(m => m.id === state.me.id) || state.me;
+  if (!me?.earnsPoints) return '';
+  const pts = me.points || 0;
+  const rankers = state.members.filter(m => m.role !== 'admin' && m.earnsPoints && !m.removed)
+    .map(m => ({ id: m.id, p: weekPoints(state.tasks, m.id) })).sort((a, b) => b.p - a.p);
+  const place = rankers.findIndex(r => r.id === me.id) + 1;
+  const showPlace = state.family?.rankingVisible !== false && rankers.length > 1 && place > 0;
+  const g = activeGoal(state.goals, me.id);
+  let goal = '';
+  if (g) {
+    const target = g.target || 100;
+    const p = Math.min(goalProgress(g, me), target);
+    const reached = g.status === 'reached' || p >= target;
+    goal = `<div class="goal"><span>${esc(t('kid_goal_label', g.title))}</span><span>${esc(reached ? t('kid_goal_reached') : t('kid_goal_left', target - p))}</span></div>
+      <div class="bar"><i style="width:${Math.round(100 * p / target)}%"></i></div>`;
+  }
+  return `<a class="kidhero" href="#/metas"><div class="row1"><div><small>${esc(t('kid_your_points'))}</small><div class="pts">${pts}</div></div>
+    ${showPlace ? `<span class="place">${esc(t('kid_place_family', place))}</span>` : ''}</div>${goal}</a>`;
 }
 
 // 28 nov: mismo orden que Android (Accesos, Citas de hoy, Hoy se come, Próximo viaje, Tareas)
@@ -197,7 +220,7 @@ function meView(sl) {
   const next = nextAppts(state.appts, me, 45, 4);
   return `
     ${tasksHtml}
-    ${goalCard()}
+    ${(state.members.find(m => m.id === state.me.id) || state.me)?.earnsPoints ? '' : goalCard()}
     <div class="lbl">${esc(t('kid_next_appts'))}</div>
     <div class="card list">${next.length ? next.map(a => apptRow(a, me, { showDay: true })).join('') : `<p class="empty">${esc(t('kid_nothing_today'))}</p>`}</div>
     ${askCard()}`;
@@ -208,7 +231,7 @@ export function renderHome(root) {
   const sl = slotsOf(state.enfoque);
   const title = view === 'family' ? t('home_hello', state.me.name) : t('kid_your_things', state.me.name);
   root.innerHTML = `<main class="screen app">${header(title)}${dayStyleCard()}${state.tasksLoaded ? yesterdayCard() : ''}${modeSwitch(view)}
-    ${!state.tasksLoaded ? '<div class="spin center-spin"></div>' : view === 'family' ? familyView(sl) : meView(sl)}
+    ${state.tasksLoaded ? kidHero() : ''}${!state.tasksLoaded ? '<div class="spin center-spin"></div>' : view === 'family' ? familyView(sl) : meView(sl)}
   </main>`;
   bindYesterday(root, () => renderHome(root));
   bindDayStyle(root);

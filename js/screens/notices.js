@@ -15,6 +15,7 @@ export function noticeText(n) {
     case 'help': return [t('help_asks', a(0)), a(1)];
     case 'appt_new': return [t('push_appt_new', a(0)), dt(a(1), a(2))];
     case 'appt_changed': return [t('push_appt_changed', a(0)), dt(a(1), a(2))];
+    case 'appt_note': return [t('push_appt_note', a(0)), t('push_appt_note_text')];
     case 'appt_pending': return [t('push_appt_pending', a(0)), a(1)];
     case 'appt_pending_wall': return [t('push_appt_pending_wall'), a(1)];
     case 'request': return [t('push_request', a(0)), [kindName(a(1)), a(2)].filter(Boolean).join(' · ')];
@@ -33,6 +34,7 @@ export function noticeHref(n) {
   switch (n.refType || (n.kind === 'answer' ? 'request' : '')) {
     case 'task': return n.refId ? `#/tarea/${n.refId}` : '#/tareas';
     case 'appt': return n.refId ? `#/cita/${n.refId}/${n.refDate || ''}` : '#/calendario';
+    case 'apptnote': return n.refId ? `#/cita/${n.refId}/${n.refDate || ''}/nota` : '#/calendario';
     case 'trip': return n.refId ? `#/viaje/${n.refId}` : '#/viajes';
     case 'request': return '#/pedidos';
     default:

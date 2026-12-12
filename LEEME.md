@@ -50,3 +50,44 @@ Archivos nuevos: `js/ui.js`, `js/data.js`, `js/logic.js`, `js/push.js` y `js/scr
 Pendiente: los recordatorios antes de una tarea o cita. Android los programa en el teléfono; un iPhone no puede hacerlo desde la web sin internet, así que hará falta una Function que los mande como push.
 
 **Entrega 4 · 27 nov 2026 · Recordatorios.** Los teléfonos web se registran con `appVersion: "web-5"`. En el proyecto Android, `firebase/functions/webreminders.js` (Function `webReminders`, cada 2 minutos) manda por push los recordatorios de tareas y citas con las mismas reglas que Android (1 h, 5 min y a la hora; franjas; un día antes). En Ajustes se elige el estilo. `sendPush` ahora manda los avisos web con prioridad alta.
+
+**Entrega 5 · 6 dic 2026 · Rediseño moderno (3.0.0).** La web toma el mismo diseño nuevo de Android:
+* Letra Plus Jakarta Sans, guardada en `fonts/`.
+* Nuevos colores: fondo `#F4F6F5`, verde `#0B6E6B` y amarillo `#F2B33D`.
+* Tarjetas de 20 px, botones de 54 px, títulos de 28 en negrita y secciones de 17.
+* La barra de abajo es una píldora oscura flotante con íconos de línea: Inicio, Agenda, Tareas y Viajes. El + amarillo al centro abre la captura rápida.
+* En Inicio del hijo hay una tarjeta azul con sus puntos, su lugar en la familia y la meta. Las tareas hechas salen en verde con "+N ganados".
+* Los accesos llevan íconos de línea en cuadros de color.
+* Hay un aviso para girar el teléfono si se pone de lado.
+* Los textos se sacaron otra vez de los `strings.xml` de la 3.0.0.
+* `sw.js` se subió a `kairo-web-15`.
+
+**Entrega 6 · 7 dic 2026 · Hojas que suben y botón de atrás.**
+* El + de la barra ya no abre una pantalla nueva. Abre la captura rápida en una hoja que sube desde abajo, encima de la pantalla actual.
+* La pantalla de atrás se oscurece y se pone borrosa.
+* Todas las hojas usan la misma animación. Al cerrarlas bajan deslizándose y la pantalla de atrás se aclara.
+* Una hoja se cierra al tocar afuera, al arrastrar la manija hacia abajo, con su botón o al cambiar de pantalla.
+* El botón de atrás regresa a la pantalla anterior, no a Inicio.
+* `sw.js` se subió a `kairo-web-16`.
+
+**Entrega 7 · 11 dic 2026 · Pantallas del mockup (parte 1).**
+* **Ayúdame a empezar:** pantalla verde oscura con una sola tarea y su primer paso en una tarjeta blanca. Abajo la energía (opcional) y los botones Empezar, Solo 5 minutos y Ver otra tarea.
+* **Pedir algo:** los tipos van en cuadros con ícono y los datos en una tarjeta blanca. Para elegir a quién se lo pides hay tres botones (el elegido en azul oscuro), y abajo el botón azul «Enviar pedido».
+* Textos nuevos sacados de Android.
+* `sw.js` se subió a `kairo-web-18`.
+
+**Entrega 8 · 11 dic 2026 · Nota de la cita.**
+* **Cuándo sale:** desde el día de la cita, en su detalle aparece «Notas de la cita» con «Agregar nota» (para las personas de la cita). El aviso «¿Cómo fue …?» abre la cita con la hoja de la nota (`#/cita/id/fecha/nota`).
+* **Qué lleva la nota:**
+  * Texto y hasta 6 fotos (se achican a 1600 px).
+  * A dónde va: Salud o solo la cita.
+  * La próxima cita, que en el teléfono del hijo queda por confirmar.
+* **Dónde se ve:** en la cita y en Mi salud.
+* **Archivo nuevo:** `js/notes.js`. Las notas se escuchan en `state.apptNotes`.
+* `sw.js` se subió a `kairo-web-19`.
+
+**Entrega 9 · 11 dic 2026 · Modo oscuro del hijo.**
+* Pedir algo (kidform): fondo, campos, etiquetas, hora y botones ya usan colores del tema. Antes las etiquetas eran gris oscuro sobre fondo oscuro.
+* Con el modo oscuro del sistema (sin elegirlo en Ajustes) ahora también cambian el fondo de Pedir, los campos, las tareas hechas y el botón principal; antes solo cambiaban si se elegía «Oscuro» en Ajustes.
+* Variables nuevas en `css/app.css`: --kidbg, --kidfield, --kidline, --kidlabel, --kidsoft, --kidtime, --kidpick, --okbg, --donebg.
+* `sw.js` se subió a `kairo-web-20`.

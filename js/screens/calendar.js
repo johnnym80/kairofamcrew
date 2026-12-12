@@ -3,6 +3,7 @@ import { t, esc, ic, avatar, fmtDate, fmtTime, timeParts, today, addDays, iso, p
 import { state, createAppointment } from '../data.js';
 import { apptsOn, occursOn, involves, isFor, slotsOf, effectiveSlot } from '../logic.js';
 import { modeSwitch } from './home.js';
+import { canNote, noteCard, openNoteSheet, fillPhotos } from '../notes.js';
 
 let sel = null;
 let month = null;
@@ -90,7 +91,31 @@ export function renderApptDetail(root, id, on) {
       ${drivers.length ? `<span>${esc(t('appt_who_drives'))}</span><b>${drivers.map(m => esc(m.name)).join(', ')}</b>` : ''}
     </div>
     ${a.notes ? `<div class="lbl">${esc(t('task_notes'))}</div><div class="card notes">${esc(a.notes).replace(/\n/g, '<br>')}</div>` : ''}
+    ${notesBlock(a, on || a.day)}
   </main>`;
+  // 11 dic · notas de la cita
+  root.querySelector('#addNote')?.addEventListener('click', () => openNoteSheet(a, on || a.day));
+  root.querySelectorAll('[data-note]').forEach(c => c.onclick = e => {
+    const n = state.apptNotes.find(x => x.id === c.dataset.note);
+    if (n && n.createdBy === state.me.id && !e.target.closest('.nt-ph')) openNoteSheet(a, on || a.day, n);
+  });
+  fillPhotos(root);
+  // Desde el aviso «¿Cómo fue?»: abre la hoja una vez
+  const k = `${a.id}|${on || a.day}`;
+  if (location.hash.endsWith('/nota') && !openedNote.has(k) && canNote(a)) { openedNote.add(k); openNoteSheet(a, on || a.day); }
+}
+
+const openedNote = new Set();
+
+/** 11 dic · «Notas de la cita»: desde el día de la cita, con «Agregar nota». */
+function notesBlock(a, on) {
+  const notes = state.apptNotes.filter(n => n.apptId === a.id && n.date === on);
+  const can = canNote(a) && on <= today();
+  if (!notes.length && !can) return '';
+  return `<div class="lbl">${esc(t('note_notes'))}</div>
+    ${notes.map(n => noteCard(n)).join('')}
+    ${!notes.length ? `<p class="foot" style="text-align:left">${esc(t('note_empty_hint'))}</p>` : ''}
+    ${can ? `<button class="btn primary block mt8" id="addNote">${esc(t('note_add'))}</button>` : ''}`;
 }
 
 // CAL‑2 para un hijo: queda por confirmar, sin costo ni privada.

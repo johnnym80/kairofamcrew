@@ -32,6 +32,40 @@ export function ic(name, size = 20, cls = '') {
   return `<img class="tw ${cls}" src="vendor/twemoji/${file}.svg" width="${size}" height="${size}" alt="" aria-hidden="true">`;
 }
 
+// ---------- 3.0.0 · Íconos de línea del rediseño (los mismos de Android, KIcons.kt) ----------
+const C = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="${r}"/>`;
+const R = (x, y, w, h, rx) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/>`;
+const P = d => `<path d="${d}"/>`;
+export const LINE = {
+  home: P('M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z'),
+  calendar: R(3, 5, 18, 16, 3) + P('M3 10h18M8 3v4M16 3v4'),
+  tasks: R(3, 3, 18, 18, 5) + P('m8 12 3 3 5-6'),
+  money: R(3, 6, 18, 14, 3) + P('M3 10h18M15 15h3'),
+  trips: R(3, 7, 18, 13, 3) + P('M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2'),
+  plus: P('M12 5v14M5 12h14'),
+  bell: P('M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z') + P('M10 21h4'),
+  sort: P('M8 4v16M8 4 4 8M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4'),
+  chevron: P('M9 5l7 7-7 7'),
+  back: P('M15 5l-7 7 7 7'),
+  check: P('m5 12 5 5 9-10'),
+  menu: P('M7 3v18M5 3v5a2 2 0 0 0 4 0V3M17 21V3c-2 0-3 3-3 6s1 4 3 4'),
+  super: P('M3 4h2l2 11h11l2-8H6') + C(9, 19, 1.4) + C(17, 19, 1.4),
+  docs: P('M7 3h7l5 5v13H7z') + P('M14 3v5h5M10 13h6M10 17h6'),
+  health: P('M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z'),
+  goals: P('m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z'),
+  play: P('M8 5v14l11-7z'),
+};
+/** Ícono de línea (trazo redondeado, del color del texto). */
+export function li(name, size = 22, cls = '') {
+  const fill = name === 'play' ? 'currentColor' : 'none';
+  return `<svg class="li ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LINE[name] || ''}</svg>`;
+}
+/** Colores de cada acceso (fondo, ícono), iguales a Android. */
+export const TILE = {
+  menu: ['#FFE9DE', '#C24A25'], super: ['#E2F4E7', '#1E7A3C'], docs: ['#E6EEFC', '#2F5FC4'], home: ['#DDF1EF', '#0B6E6B'],
+  health: ['#FCE4EA', '#B8264F'], vehicles: ['#EEEAF9', '#6A41C2'], goals: ['#FFF3CF', '#8A6200'], trips: ['#ECE8FB', '#3B2A86'],
+};
+
 // ---------- Personas ----------
 
 export function memberColor(m) { return m?.color || '#00696e'; }
@@ -116,14 +150,40 @@ export function toast(text, ms = 3200) {
   setTimeout(() => el.remove(), ms);
 }
 
-/** Hoja que sube desde abajo. Devuelve el elemento y una función para cerrarla. */
+/** Hoja que sube desde abajo encima de la pantalla actual (que se oscurece y se pone borrosa).
+ *  Al cerrar baja deslizándose y la pantalla de atrás se aclara mientras baja (7 dic, igual que Android).
+ *  Se cierra tocando afuera, arrastrándola hacia abajo, con su botón o al cambiar de pantalla. */
 export function sheet(html, { onClose } = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'sheet-wrap';
   wrap.innerHTML = `<div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true"><div class="handle"></div>${html}</div>`;
   document.body.appendChild(wrap);
   document.body.classList.add('no-scroll');
-  const close = () => { wrap.remove(); document.body.classList.remove('no-scroll'); onClose?.(); };
+  const el = wrap.querySelector('.sheet');
+  requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('in')));
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    window.removeEventListener('hashchange', close);
+    el.style.transform = '';
+    wrap.classList.remove('in');
+    wrap.classList.add('out');
+    document.body.classList.remove('no-scroll');
+    setTimeout(() => wrap.remove(), 280);
+    onClose?.();
+  };
   wrap.querySelector('.scrim').onclick = close;
-  return { el: wrap.querySelector('.sheet'), close };
+  window.addEventListener('hashchange', close);
+  // Arrastrar la manija hacia abajo la cierra
+  const handle = el.querySelector('.handle');
+  let y0 = null, dy = 0;
+  handle.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; dy = 0; el.style.transition = 'none'; }, { passive: true });
+  handle.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); el.style.transform = `translateY(${dy}px)`; }, { passive: true });
+  handle.addEventListener('touchend', () => {
+    el.style.transition = '';
+    if (dy > 110) close(); else el.style.transform = '';
+    y0 = null;
+  });
+  return { el, close };
 }

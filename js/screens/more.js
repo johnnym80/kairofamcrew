@@ -1,4 +1,5 @@
 // Menú (MEN‑4), Súper, Mi salud (SAL‑9), Mis documentos (VEN‑4), Metas, Ordenar accesos y Viajes (VIA‑1, VIA‑2, VIA‑4) del hijo.
+import { noteCard, fillPhotos } from '../notes.js';
 import { t, tp, esc, ic, avatar, fmtDate, fmtTime, timeParts, today, addDays, weekStart, daysBetween, nameOf, toast, sheet } from '../ui.js';
 import { state } from '../data.js';
 import { firebase, storage } from '../firebase.js';
@@ -85,8 +86,11 @@ export function renderHealth(root) {
       </div>` : ''}
       ${next ? `<div class="lbl">${esc(t('health_mine_next'))}</div><a class="card row2" href="#/cita/${esc(next.id)}/${esc(next.on)}"><span class="info"><span class="t">${esc(next.title)}</span><small>${esc(fmtDate(next.on, { weekday: 'short', day: 'numeric', month: 'short' }))}, ${esc(fmtTime(next.time))}</small></span></a>` : ''}
       ${!medRows && !allergies.length && !contacts.length && !next ? `<p class="empty mt24">${esc(t('web_health_empty'))}</p>` : ''}
+      ${(() => { const ns = state.apptNotes.filter(n => n.linkKind === 'health' && (n.forWho || []).includes(me)).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 10);
+        return ns.length ? `<div class="lbl">${esc(t('note_from_appts'))}</div>${ns.map(n => noteCard(n, true)).join('')}` : ''; })()}
       <p class="foot">${esc(t('web_health_kid_note'))}</p>`}
     </main>`;
+    fillPhotos(root);
   };
   health = null;
   draw();

@@ -17,7 +17,7 @@ import { renderMenu, renderHealth, renderExpiries, renderTrips, renderTrip, rend
 import { renderStart, renderReorg, renderSplit, renderCapture } from './screens/focus.js';
 import { renderSettings, stopSettings, applyTheme } from './screens/settings.js';
 import { refreshPush } from './push.js';
-import { ic } from './ui.js';
+import { ic, li, sheet } from './ui.js';
 
 const root = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -266,10 +266,31 @@ function disconnectedScreen(s) {
 
 // ---------- Ya dentro: la app del hijo ----------
 
-const TABS = [['inicio', 'nav_home', '⌂'], ['calendario', 'nav_calendar', '▦'], ['tareas', 'nav_tasks', '✓'], ['viajes', 'nav_trips', '✈']];
+// 3.0.0 · barra flotante del rediseño: 4 botones con íconos de línea y el + al centro
+const TABS = [['inicio', 'nav_home', 'home'], ['calendario', 'nav_bar_calendar', 'calendar'], ['tareas', 'nav_tasks', 'tasks'], ['viajes', 'nav_trips', 'trips']];
 // Pantallas con formularios: no se vuelven a dibujar cuando llegan datos nuevos.
 const FORMS = ['pedir', 'pedido', 'agregar', 'dividir', 'reorganizar', 'ajustes', 'salud', 'vencimientos', 'viaje'];
 let lastRoute = '';
+
+// 7 dic: el + abre la captura rápida en una hoja encima de la pantalla actual
+function openCapture() {
+  const { el, close } = sheet('<div id="capRoot"></div>');
+  renderCapture(el.querySelector('#capRoot'), { close });
+}
+
+// 7 dic: el botón de atrás regresa a la pantalla anterior (no a Inicio)
+const trail = [location.hash || '#/inicio'];
+window.addEventListener('hashchange', () => {
+  const h = location.hash || '#/inicio';
+  if (trail.length > 1 && trail[trail.length - 2] === h) trail.pop();
+  else if (trail[trail.length - 1] !== h) trail.push(h);
+  if (trail.length > 60) trail.splice(0, trail.length - 60);
+});
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a.back');
+  if (!a || e.defaultPrevented) return;
+  if (trail.length > 1) { e.preventDefault(); history.back(); }
+});
 
 function parseRoute() {
   const parts = (location.hash.replace(/^#\/?/, '') || 'inicio').split('/');
@@ -289,7 +310,10 @@ function appScreen(force = false) {
   const view = root.querySelector('#view');
   const tab = { inicio: 'inicio', avisos: 'inicio', pedidos: 'inicio', pedir: 'inicio', pedido: 'inicio', menu: 'inicio', salud: 'inicio', vencimientos: 'inicio', super: 'inicio', metas: 'inicio', ordenar: 'inicio', ajustes: 'inicio', empezar: 'inicio', agregar: 'inicio',
     calendario: 'calendario', cita: 'calendario', tareas: 'tareas', tarea: 'tareas', reorganizar: 'tareas', dividir: 'tareas', viajes: 'viajes', viaje: 'viajes' }[name] || 'inicio';
-  root.querySelector('#nav').innerHTML = TABS.map(([k, label, glyph]) => `<a href="#/${k}" class="${tab === k ? 'on' : ''}"><i>${glyph}</i>${esc(t(label))}</a>`).join('');
+  const tabHtml = ([k, label, icon]) => `<a href="#/${k}" class="${tab === k ? 'on' : ''}"><i>${li(icon, 22)}</i><span>${esc(t(label))}</span></a>`;
+  root.querySelector('#nav').innerHTML = `<div class="navbar">${TABS.slice(0, 2).map(tabHtml).join('')}<span class="navgap"></span>${TABS.slice(2).map(tabHtml).join('')}</div>
+    <button class="navplus" id="navplus" aria-label="${esc(t('add_button'))}">${li('plus', 26)}</button>`;
+  root.querySelector('#navplus').onclick = openCapture;
   const y = changedRoute ? 0 : window.scrollY;
   switch (name) {
     case 'inicio': renderHome(view); break;
@@ -320,10 +344,7 @@ function appScreen(force = false) {
     case 'ajustes': renderSettings(view); break;
     default: location.hash = '#/inicio'; return;
   }
-  // El ＋ abre primero la captura rápida (IA‑6), en Inicio y Tareas.
-  if ((name === 'inicio' || name === 'tareas') && !view.querySelector('.fab')) {
-    view.querySelector('main')?.insertAdjacentHTML('beforeend', `<a class="fab" href="#/agregar" aria-label="${esc(t('ai_capture_title'))}">+</a>`);
-  }
+  // 3.0.0: el + vive en la barra de abajo (abre la captura rápida, IA‑6)
   window.scrollTo(0, y);
 }
 
@@ -417,6 +438,7 @@ function devBadge() {
 async function boot() {
   applyTheme();
   await loadI18n();
+  { const rt = document.getElementById('rotT'), rs = document.getElementById('rotS'); if (rt) rt.textContent = t('web_rotate_title'); if (rs) rs.textContent = t('web_rotate_text'); }
   devBadge();
   registerSW().catch(() => {});
   if (!hasConfig()) return render();

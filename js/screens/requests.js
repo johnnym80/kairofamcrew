@@ -1,5 +1,5 @@
 // Pedir algo a los papás (PED‑1, también Comida para el menú) y Mis pedidos (PED‑2).
-import { t, esc, ic, avatar, fmtDate, fmtTime, today, addDays, tsMillis, toast, nameOf } from '../ui.js';
+import { t, esc, ic, li, avatar, fmtDate, fmtTime, today, addDays, tsMillis, toast, nameOf } from '../ui.js';
 import { state, createRequest, editRequest, cancelRequest, acceptProposal } from '../data.js';
 
 const KINDS = ['super', 'permission', 'ride', 'meal'];
@@ -12,32 +12,35 @@ export function renderAsk(root, kindParam, editing = null, preset = {}) {
   const adults = state.members.filter(m => m.role === 'admin' && !m.removed);
   const v = editing || preset;
   const draw = () => {
-    root.innerHTML = `<main class="screen app">
-      <div class="top"><a class="btn text" href="javascript:history.back()">${esc(t('cancel'))}</a><b>${esc(editing ? t('req_edit_title') : t('req_ask_title'))}</b><span style="width:60px"></span></div>
-      ${editing ? '' : `<div class="chips" id="kind">${KINDS.map(k => `<button data-k="${k}" class="${k === kind ? 'on' : ''}">${esc(kindLabel(k))}</button>`).join('')}</div>`}
+    // 3.0.0 · PED · Pedir algo como el mockup: tipos en cuadros, datos en una tarjeta blanca y botón azul
+    const icons = { super: 'super', permission: 'check', ride: 'trips', meal: 'menu' };
+    root.innerHTML = `<main class="screen app kidform">
+      <div class="kf-top"><a class="kf-back back" href="#/inicio" aria-label="${esc(t('back'))}">${li('back', 20)}</a><h1>${esc(editing ? t('req_edit_title') : t('req_ask_title'))}</h1></div>
+      ${editing ? '' : `<div class="kf-kinds" id="kind">${KINDS.map(k => `<button data-k="${k}" class="${k === kind ? 'on' : ''}">${li(icons[k], 22)}<span>${esc(k === 'meal' ? t('req_kind_meal_short') : kindLabel(k))}</span></button>`).join('')}</div>`}
+      <section class="kf-card">
       ${kind === 'super' ? `
-        <label class="flabel">${esc(t('req_super_what'))}<textarea class="field" id="items" rows="3" placeholder="${esc(t('req_super_placeholder'))}">${esc(v.items || '')}</textarea></label>` : `
-        <label class="flabel">${esc(kind === 'ride' ? t('req_where') : kind === 'meal' ? t('req_meal_what') : t('req_permission_what'))}<input class="field" id="title" maxlength="80" value="${esc(v.title || '')}"></label>
+        <label class="kf-l">${esc(t('req_super_what'))}<textarea class="kf-in" id="items" rows="3" placeholder="${esc(t('req_super_placeholder'))}">${esc(v.items || '')}</textarea></label>` : `
+        <label class="kf-l">${esc(kind === 'ride' ? t('req_where') : kind === 'meal' ? t('req_meal_what') : t('req_permission_what'))}<input class="kf-in" id="title" maxlength="80" value="${esc(v.title || '')}"></label>
         <div class="two">
-          <label class="flabel">${esc(t('task_day'))}<input class="field" type="date" id="date" value="${esc(v.date || (kind === 'meal' ? addDays(today(), 1) : today()))}" min="${today()}"></label>
-          ${kind === 'meal' ? '' : `<label class="flabel">${esc(t('task_time'))}<input class="field" type="time" id="time" value="${esc(v.time || '16:00')}"></label>`}
+          <label class="kf-l">${esc(t('req_day'))}<input class="kf-in" type="date" id="date" value="${esc(v.date || (kind === 'meal' ? addDays(today(), 1) : today()))}" min="${today()}"></label>
+          ${kind === 'meal' ? '' : `<label class="kf-l">${esc(t('req_time'))}<input class="kf-in" type="time" id="time" value="${esc(v.time || '16:00')}"></label>`}
         </div>
         ${kind === 'ride' ? `
-          <label class="switch-row"><span><b>${esc(t('req_need_return'))}</b><small>${esc(t('req_need_return_sub'))}</small></span><input type="checkbox" id="ret" ${v.needReturn ? 'checked' : ''}></label>
-          <label class="flabel" id="retWrap" ${v.needReturn ? '' : 'hidden'}>${esc(t('req_return_time'))}<input class="field" type="time" id="end" value="${esc(v.endTime || '19:00')}"></label>` : ''}
-        ${kind === 'permission' ? `<label class="flabel">${esc(t('req_until_time'))} <small>${esc(t('req_optional'))}</small><input class="field" type="time" id="end" value="${esc(v.endTime || '')}"></label>` : ''}`}
-      <label class="flabel">${esc(t('req_why_optional'))}<input class="field" id="note" maxlength="140" value="${esc(v.note || '')}"></label>
-      <div class="flabel">${esc(t('req_ask_who'))}</div>
-      <div class="chips wrap" id="who">${adults.map(m => `<button data-v="${esc(m.id)}" class="${v.askTo === m.id ? 'on' : ''}">${avatar(m, 20)} ${esc(m.name)}</button>`).join('')}
+          <label class="kf-check"><input type="checkbox" id="ret" ${v.needReturn ? 'checked' : ''}><span>${esc(t('req_need_return'))}</span><input class="kf-time" type="time" id="end" value="${esc(v.endTime || '19:00')}" ${v.needReturn ? '' : 'hidden'}></label>` : ''}
+        ${kind === 'permission' ? `<label class="kf-l">${esc(t('req_until_time'))} · ${esc(t('req_optional'))}<input class="kf-in" type="time" id="end" value="${esc(v.endTime || '')}"></label>` : ''}`}
+        <label class="kf-l">${esc(t('req_why_optional'))}<input class="kf-in kf-light" id="note" maxlength="140" value="${esc(v.note || '')}"></label>
+      </section>
+      <div class="kf-l">${esc(t('req_ask_who'))}</div>
+      <div class="kf-who" id="who">${adults.map(m => `<button data-v="${esc(m.id)}" class="${v.askTo === m.id ? 'on' : ''}">${esc(m.name)}</button>`).join('')}
         <button data-v="" class="${!v.askTo ? 'on' : ''}">${esc(t('req_anyone'))}</button></div>
       <div class="spacer"></div>
-      <button class="btn primary block mt24" id="send">${esc(editing ? t('req_send_changes') : t('req_send_request'))}</button>
-      <p class="foot" style="text-align:center">${esc(t('req_send_hint'))}</p>
+      <button class="kf-send" id="send">${esc(editing ? t('req_send_changes') : t('req_send_request'))}</button>
+      <p class="kf-note">${esc(t('req_parents_get_it'))}</p>
     </main>`;
     root.querySelectorAll('#kind button').forEach(b => b.onclick = () => { kind = b.dataset.k; draw(); });
     root.querySelectorAll('#who button').forEach(b => b.onclick = () => { root.querySelectorAll('#who button').forEach(x => x.classList.remove('on')); b.classList.add('on'); });
     const ret = root.querySelector('#ret');
-    if (ret) ret.onchange = () => { root.querySelector('#retWrap').hidden = !ret.checked; };
+    if (ret) ret.onchange = () => { root.querySelector('#end').hidden = !ret.checked; };
     root.querySelector('#send').onclick = async e => {
       const val = id => root.querySelector('#' + id)?.value?.trim() ?? '';
       const fields = {

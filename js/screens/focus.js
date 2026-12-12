@@ -1,6 +1,6 @@
 // Enfoque del hijo: Ayúdame a empezar (ENF‑1, IA‑8), Lo que quedó de ayer (ENF‑2),
 // Reorganizar (ENF‑3), Dividir en pasos (ENF‑4, IA‑7) y Captura rápida (IA‑6).
-import { t, tp, esc, ic, avatar, fmtDate, fmtTime, today, addDays, nameOf, toast } from '../ui.js';
+import { t, tp, esc, ic, li, avatar, fmtDate, fmtTime, today, addDays, nameOf, toast } from '../ui.js';
 import {
   state, moveTask, addSteps, askHelp, dropTask, createRequest, startClock, createTask, ai, setEnfoque,
 } from '../data.js';
@@ -32,21 +32,19 @@ export function renderStart(root) {
     const firstPending = st.find(s => !s.done);
     const key = task ? `${task.id}|${energy}` : '';
     const step = aiStep[key];
-    root.innerHTML = `<main class="screen app">
-      <div class="top">${back('#/inicio')}<h1 class="title" style="flex:1">${esc(t('start_help'))}</h1></div>
-      ${!task ? `<p class="empty mt24">${esc(t('start_nothing'))}</p>` : `
-      <div class="focus card mt16">
-        <small class="muted">${esc(t('start_one_thing', idx + 1, list.length))}</small>
-        <div class="tt big">${esc(task.title)}</div>
-        <small class="muted">${esc([task.realDeadline && task.day === today() ? t('reason_deadline') : '', st.length ? t('task_steps', st.filter(s => s.done).length, st.length) : '', task.durationMin ? `${task.durationMin} min` : ''].filter(Boolean).join(' · '))}</small>
-        ${step ? `<div class="first ai"><small>${esc(step.minutes ? t('ai_first_step_label', step.minutes) : '✦ KAIRO IA')}</small>${esc(step.step)}</div>`
-          : firstPending ? `<div class="first">${esc(t('start_first_step', firstPending.title))}</div>` : ''}
-        <div class="lbl" style="padding-top:12px">${esc(t('energy_title'))}</div>
-        <div class="energy">${['energy_low', 'energy_normal', 'energy_high'].map((k, i) => `<button data-e="${i}" class="${energy === i ? 'on' : ''}">${esc(t(k))}</button>`).join('')}</div>
-        <button class="btn primary block mt16" id="go">${esc(t('timer_start'))}</button>
-        <button class="btn tonal block mt8" id="five">${esc(t('start_five'))}</button>
-        <button class="btn text block mt8" id="other">${esc(idx + 1 >= list.length ? t('start_from_beginning') : t('start_another_task'))}</button>
-      </div>`}
+    // 3.0.0 · ENF · Ayúdame a empezar como el mockup: pantalla verde oscura, una sola cosa y su primer paso
+    const sub = task ? [task.durationMin ? t('help_about_min', task.durationMin) : '', task.realDeadline && task.day === today() ? t('reason_deadline').toLowerCase() : ''].filter(Boolean).join(' · ') : '';
+    const stepText = step?.step || firstPending?.title || '';
+    root.innerHTML = `<main class="screen startx">
+      <div class="sx-top"><a class="sx-back" href="#/inicio" aria-label="${esc(t('back'))}">${li('back', 20)}</a>${task ? `<span>${esc(t('start_n_of', idx + 1, list.length))}</span>` : ''}</div>
+      ${!task ? `<h1 class="sx-title">${esc(t('start_nothing'))}</h1>` : `
+      <div class="sx-head"><small>${esc(t('start_lets_one'))}</small><h1 class="sx-title">${esc(task.title)}</h1>${sub ? `<span class="sx-sub">${esc(sub)}</span>` : ''}</div>
+      <a class="sx-step" href="#/tarea/${task.id}"><small>${esc(step?.minutes ? t('ai_first_step_label', step.minutes) : t('start_your_first'))}</small>
+        <b>${esc(stepText || task.title)}</b><span>${esc(stepText ? t('start_only_that') : t('start_open_task'))}</span></a>
+      <div class="sx-energy"><small>${esc(t('energy_optional'))}</small>
+        <div>${['energy_low', 'energy_normal', 'energy_high'].map((k, i) => `<button data-e="${i}" class="${energy === i ? 'on' : ''}">${esc(t(k))}</button>`).join('')}</div></div>
+      <div class="sx-btns"><button class="sx-main" id="go">${li('play', 20)}${esc(t('timer_start'))}</button>
+        <div><button class="sx-ghost" id="five">${esc(t('start_five'))}</button><button class="sx-ghost" id="other">${esc(idx + 1 >= list.length ? t('start_from_beginning') : t('start_another_task'))}</button></div></div>`}
     </main>`;
     root.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { energy = Number(b.dataset.e); idx = 0; renderStart(root); });
     root.querySelector('#other')?.addEventListener('click', () => { idx = idx + 1 >= list.length ? 0 : idx + 1; renderStart(root); });
@@ -182,16 +180,19 @@ export function renderSplit(root, id) {
 
 // ---------- Captura rápida (IA‑6) ----------
 
-export function renderCapture(root) {
+export function renderCapture(root, { close } = {}) {
   let proposal = null, busy = false, failed = false, text = '';
+  // 7 dic: con [close] se dibuja dentro de la hoja que sube desde abajo (el + de la barra)
+  const inSheet = !!close;
   const draw = () => {
     const p = proposal;
     const askTo = p?.askTo ? state.members.find(m => m.id === p.askTo) : null;
-    root.innerHTML = `<main class="screen app">
-      <div class="top">${back('javascript:history.back()')}<h1 class="title" style="flex:1">${esc(t('ai_capture_title'))}</h1></div>
+    root.innerHTML = `<${inSheet ? 'div' : 'main class="screen app"'}>
+      ${inSheet ? `<div class="cap-top"><h2>${esc(t('ai_capture_title'))}</h2><button class="x" id="capX" aria-label="${esc(t('cancel'))}">✕</button></div>`
+        : `<div class="top">${back('javascript:history.back()')}<h1 class="title" style="flex:1">${esc(t('ai_capture_title'))}</h1></div>`}
       <p class="sub">${esc(t('ai_capture_sub_kid'))}</p>
       <textarea class="field mt16 capture" id="txt" rows="3" placeholder="${esc(t('ai_capture_hint_kid'))}">${esc(text)}</textarea>
-      ${!p ? `<button class="btn primary block mt8" id="go" ${busy ? 'disabled' : ''}>${esc(busy ? t('ai_capture_thinking') : t('ai_capture_go'))}</button>` : ''}
+      ${!p ? `<div class="two mt8"><a class="btn tonal" href="#/pedir/super">${esc(t('ai_capture_full_form'))}</a><button class="btn primary" id="go" ${busy || !text.trim() ? 'disabled' : ''}>${esc(busy ? t('ai_capture_thinking') : t('ai_capture_go'))}</button></div>` : ''}
       ${failed ? `<p class="note bad mt16">${esc(t('ai_capture_failed'))}</p>` : ''}
       ${p ? `<div class="proposal card mt16">
         <span class="ai-tag">✦ Kairo IA</span>
@@ -205,11 +206,12 @@ export function renderCapture(root) {
         <div class="two mt16"><button class="btn tonal" id="edit">${esc(t('ai_capture_edit'))}</button><button class="btn primary" id="ok">${esc(p.type === 'request' ? t('ai_capture_send_request') : t('ai_capture_create_task'))}</button></div>
       </div>
       <button class="btn text block mt8" id="again">${esc(t('ai_capture_again'))}</button>` : ''}
-      <a class="btn text block mt8" href="#/pedir/super">${esc(t('ai_capture_full_form'))}</a>
+      ${p ? `<a class="btn text block mt8" href="#/pedir/super">${esc(t('ai_capture_full_form'))}</a>` : ''}
       <p class="foot">${esc(t('ai_capture_foot_kid'))}</p>
-    </main>`;
+    </${inSheet ? 'div' : 'main'}>`;
+    root.querySelector('#capX')?.addEventListener('click', () => close());
     const txt = root.querySelector('#txt');
-    txt.oninput = () => { text = txt.value; };
+    txt.oninput = () => { text = txt.value; const g = root.querySelector('#go'); if (g && !busy) g.disabled = !text.trim(); };
     root.querySelector('#go')?.addEventListener('click', async () => {
       if (!text.trim()) return txt.focus();
       busy = true; failed = false; draw();
