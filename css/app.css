@@ -8,6 +8,7 @@
   --bg:#F4F6F5; --surface:#fff; --s2:#E9EEED; --on:#12201F; --muted:#5B6B69;
   --primary:#0B6E6B; --onp:#fff; --pc:#DDF1EF; --onpc:#06403E; --line:#E3E9E8;
   --warn:#b3261e; --warnbg:#fde3df; --good:#1e7a3c; --wait:#7a5a00; --waitbg:#fbeecb;
+  --kidbg:#F3F5FA; --kidfield:#F8F9FC; --kidline:#DCE1EC; --kidlabel:#55607A; --kidsoft:#EAF1FE; --kidtime:#2F5FC4; --okbg:#dcf3e3; --donebg:#E2F4E7; --kidpick:#14203A;
   --r-card:20px; --r-small:16px; --r-field:14px; --r-btn:16px;
   --hero:#0B6E6B; --herosoft:#DDF1EF; --accent:#F2B33D; --onaccent:#3A2A00; --bar:#12201F; --barkid:#14203A; --kid:#2F6FDB; --trip:#3B2A86;
   --font: "Plus Jakarta Sans", -apple-system, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif;
@@ -19,6 +20,7 @@
   --bg:#0e1415; --surface:#182021; --s2:#232d2e; --on:#e1e8e8; --muted:#93a3a3;
   --primary:#80d4d9; --onp:#003739; --pc:#0f3f42; --onpc:#bdf3f5; --line:#26302f;
   --warn:#ffb4a8; --warnbg:#45211c; --good:#7fd89a; --wait:#f6c96b; --waitbg:#3d3113;
+  --kidbg:#0e1415; --kidfield:#232d2e; --kidline:#2c3644; --kidlabel:#a3b0c8; --kidsoft:#1e2c48; --kidtime:#8fb6ff; --okbg:#163322; --donebg:#17331f; --kidpick:#2F6FDB;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -26,6 +28,7 @@
     --bg:#0e1415; --surface:#182021; --s2:#232d2e; --on:#e1e8e8; --muted:#93a3a3;
     --primary:#80d4d9; --onp:#003739; --pc:#0f3f42; --onpc:#bdf3f5; --line:#26302f;
     --warn:#ffb4a8; --warnbg:#45211c; --good:#7fd89a; --wait:#f6c96b; --waitbg:#3d3113;
+  --kidbg:#0e1415; --kidfield:#232d2e; --kidline:#2c3644; --kidlabel:#a3b0c8; --kidsoft:#1e2c48; --kidtime:#8fb6ff; --okbg:#163322; --donebg:#17331f; --kidpick:#2F6FDB;
     color-scheme: dark;
   }
 }
@@ -160,7 +163,7 @@ body.no-scroll { overflow: hidden; }
 .chk { width: 22px; height: 22px; border-radius: 6px; box-shadow: inset 0 0 0 1.8px var(--muted); display: grid; place-items: center; flex-shrink: 0; font-size: 13px; font-weight: 700; }
 .chk.on { background: var(--primary); color: var(--onp); box-shadow: none; }
 .pl { font-size: 12px; font-weight: 600; white-space: nowrap; padding: 3px 8px; border-radius: 6px; background: var(--pc); color: var(--onpc); display: inline-flex; align-items: center; gap: 3px; }
-.pl.mut { background: var(--s2); color: var(--muted); } .pl.ok { background: #dcf3e3; color: var(--good); }
+.pl.mut { background: var(--s2); color: var(--muted); } .pl.ok { background: var(--okbg); color: var(--good); }
 .pl.wait { background: var(--waitbg); color: var(--wait); } .pl.bad { background: var(--warnbg); color: var(--warn); }
 .appt { display: flex; gap: 12px; align-items: center; padding: 10px 0; color: var(--on); text-decoration: none; }
 .appt .time { width: 54px; text-align: center; flex-shrink: 0; }
@@ -295,6 +298,7 @@ button.row2.tap { width: 100%; background: none; text-align: left; font: inherit
 .btn { min-height: 54px; border-radius: var(--r-btn); font-weight: 700; }
 .btn.primary { background: var(--bar); color: #fff; }
 :root[data-theme="dark"] .btn.primary { background: var(--primary); color: var(--onp); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { background: var(--primary); color: var(--onp); } }
 .mode { border-radius: 16px; padding: 4px; }
 .mode button { border-radius: 12px; min-height: 42px; font-weight: 700; }
 .acc { gap: 10px; }
@@ -332,8 +336,7 @@ button.row2.tap { width: 100%; background: none; text-align: left; font: inherit
 .kidhero .goal { margin-top: 14px; font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; gap: 8px; }
 .kidhero .bar { margin-top: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.22); overflow: hidden; }
 .kidhero .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-.trow.done { background: #E2F4E7; border-radius: 14px; }
-:root[data-theme="dark"] .trow.done { background: #17331f; }
+.trow.done { background: var(--donebg); border-radius: 14px; }
 .trow .won { color: var(--good); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
 
 /* Aviso para girar el teléfono (la app es vertical, como en Android) */
@@ -381,29 +384,27 @@ button.row2.tap { width: 100%; background: none; text-align: left; font: inherit
 .startx .sx-ghost { height: 50px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 16px; background: transparent; color: #fff; font-size: 14.5px; font-weight: 700; }
 
 /* 11 dic · PED · Pedir algo (hijo), como el mockup */
-.screen.kidform { background: #F3F5FA; display: flex; flex-direction: column; gap: 16px; min-height: 100vh; }
-:root[data-theme="dark"] .screen.kidform { background: var(--bg); }
+.screen.kidform { background: var(--kidbg); color: var(--on); display: flex; flex-direction: column; gap: 16px; min-height: 100vh; }
 .kidform .kf-top { display: flex; align-items: center; gap: 12px; padding-top: 12px; }
 .kidform .kf-top h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
 .kidform .kf-back { width: 44px; height: 44px; border-radius: 14px; background: var(--surface); color: var(--on); display: grid; place-items: center; flex: none; }
 .kidform .kf-kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.kidform .kf-kinds button { height: 64px; border: 1.5px solid #DCE1EC; border-radius: 16px; background: var(--surface); color: var(--on); font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
-.kidform .kf-kinds button.on { border: 2px solid #2F6FDB; background: #EAF1FE; color: #12201F; }
+.kidform .kf-kinds button { height: 64px; border: 1.5px solid var(--kidline); border-radius: 16px; background: var(--surface); color: var(--on); font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.kidform .kf-kinds button.on { border: 2px solid #2F6FDB; background: var(--kidsoft); color: var(--on); }
 .kidform .kf-card { background: var(--surface); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-.kidform .kf-l { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #55607A; }
-.kidform .kf-in { height: 48px; border: 1.5px solid #DCE1EC; border-radius: 12px; padding: 0 14px; font: inherit; font-size: 15.5px; font-weight: 600; color: var(--on); background: #F8F9FC; min-width: 0; }
+.kidform .kf-l { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--kidlabel); }
+.kidform .kf-in { height: 48px; border: 1.5px solid var(--kidline); border-radius: 12px; padding: 0 14px; font: inherit; font-size: 15.5px; font-weight: 600; color: var(--on); background: var(--kidfield); min-width: 0; }
 .kidform textarea.kf-in { height: auto; padding: 12px 14px; }
 .kidform .kf-in.kf-light { font-weight: 500; font-size: 14.5px; }
-:root[data-theme="dark"] .kidform .kf-in { background: var(--s2); border-color: var(--line); }
 .kidform .kf-check { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; font-weight: 600; }
 .kidform .kf-check input[type=checkbox] { width: 22px; height: 22px; accent-color: #2F6FDB; margin: 0; }
 .kidform .kf-check span { flex: 1; }
-.kidform .kf-time { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: #2F5FC4; }
+.kidform .kf-time { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--kidtime); }
 .kidform .kf-who { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.kidform .kf-who button { height: 48px; border: 1.5px solid #DCE1EC; border-radius: 14px; background: var(--surface); font-size: 14px; font-weight: 700; color: var(--on); }
-.kidform .kf-who button.on { border: 0; background: #14203A; color: #fff; }
+.kidform .kf-who button { height: 48px; border: 1.5px solid var(--kidline); border-radius: 14px; background: var(--surface); font-size: 14px; font-weight: 700; color: var(--on); }
+.kidform .kf-who button.on { border: 0; background: var(--kidpick); color: #fff; }
 .kidform .kf-send { height: 56px; border: 0; border-radius: 16px; background: #2F6FDB; color: #fff; font-size: 16px; font-weight: 700; }
-.kidform .kf-note { margin: 0; font-size: 12.5px; color: #55607A; text-align: center; font-weight: 500; }
+.kidform .kf-note { margin: 0; font-size: 12.5px; color: var(--kidlabel); text-align: center; font-weight: 500; }
 
 /* 11 dic · notas de las citas */
 .card.note { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; cursor: pointer; }

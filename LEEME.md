@@ -85,3 +85,9 @@ Pendiente: los recordatorios antes de una tarea o cita. Android los programa en 
 * **Dónde se ve:** en la cita y en Mi salud.
 * **Archivo nuevo:** `js/notes.js`. Las notas se escuchan en `state.apptNotes`.
 * `sw.js` se subió a `kairo-web-19`.
+
+**Entrega 9 · 11 dic 2026 · Modo oscuro del hijo.**
+* Pedir algo (kidform): fondo, campos, etiquetas, hora y botones ya usan colores del tema. Antes las etiquetas eran gris oscuro sobre fondo oscuro.
+* Con el modo oscuro del sistema (sin elegirlo en Ajustes) ahora también cambian el fondo de Pedir, los campos, las tareas hechas y el botón principal; antes solo cambiaban si se elegía «Oscuro» en Ajustes.
+* Variables nuevas en `css/app.css`: --kidbg, --kidfield, --kidline, --kidlabel, --kidsoft, --kidtime, --kidpick, --okbg, --donebg.
+* `sw.js` se subió a `kairo-web-20`.
