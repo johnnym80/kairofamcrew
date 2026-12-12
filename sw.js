@@ -1,6 +1,6 @@
 // Service worker de Kairo: guarda la app para que abra sin internet y muestra los avisos push.
 // Al cambiar cualquier archivo, sube VERSION para que el iPhone baje la nueva.
-const VERSION = 'kairo-web-17';
+const VERSION = 'kairo-web-19';
 // La copia de la familia (/) y la de prueba (/dev/) viven en el mismo sitio:
 // cada una usa sus propios cachés para no borrarse entre sí.
 const PREFIX = 'kairo:' + self.registration.scope + ':';
@@ -24,6 +24,7 @@ const SHELL = [
   "index.html",
   "js/app.js",
   "js/data.js",
+  "js/notes.js",
   "js/firebase-config.js",
   "js/firebase.js",
   "js/i18n.js",
@@ -243,6 +244,7 @@ function textOf(d, data) {
     case 'help': return [t('help_asks', a(0)), a(1)];
     case 'appt_new': return [t('push_appt_new', a(0)), [a(1), a(2)].filter(Boolean).join(' · ')];
     case 'appt_changed': return [t('push_appt_changed', a(0)), [a(1), a(2)].filter(Boolean).join(' · ')];
+    case 'appt_note': return [t('push_appt_note', a(0)), t('push_appt_note_text')];
     case 'appt_pending': return [t('push_appt_pending', a(0)), a(1)];
     case 'trip': return [t('push_trip', a(0)), a(1)];
     case 'goal_reached': return [t('notices_goal_reached', a(0), a(1)), t('push_goal_reached_text')];
@@ -263,6 +265,7 @@ function hrefOf(data) {
   switch (data.refType) {
     case 'task': return id ? `#/tarea/${id}` : '#/tareas';
     case 'appt': return id ? `#/cita/${id}/${data.refDate || ''}` : '#/calendario';
+    case 'apptnote': return id ? `#/cita/${id}/${data.refDate || ''}/nota` : '#/calendario';
     case 'trip': return id ? `#/viaje/${id}` : '#/viajes';
     case 'request': return '#/pedidos';
     default: return data.kind === 'answer' ? '#/pedidos' : '#/avisos';

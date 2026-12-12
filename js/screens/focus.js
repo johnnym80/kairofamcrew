@@ -1,6 +1,6 @@
 // Enfoque del hijo: Ayúdame a empezar (ENF‑1, IA‑8), Lo que quedó de ayer (ENF‑2),
 // Reorganizar (ENF‑3), Dividir en pasos (ENF‑4, IA‑7) y Captura rápida (IA‑6).
-import { t, tp, esc, ic, avatar, fmtDate, fmtTime, today, addDays, nameOf, toast } from '../ui.js';
+import { t, tp, esc, ic, li, avatar, fmtDate, fmtTime, today, addDays, nameOf, toast } from '../ui.js';
 import {
   state, moveTask, addSteps, askHelp, dropTask, createRequest, startClock, createTask, ai, setEnfoque,
 } from '../data.js';
@@ -32,21 +32,19 @@ export function renderStart(root) {
     const firstPending = st.find(s => !s.done);
     const key = task ? `${task.id}|${energy}` : '';
     const step = aiStep[key];
-    root.innerHTML = `<main class="screen app">
-      <div class="top">${back('#/inicio')}<h1 class="title" style="flex:1">${esc(t('start_help'))}</h1></div>
-      ${!task ? `<p class="empty mt24">${esc(t('start_nothing'))}</p>` : `
-      <div class="focus card mt16">
-        <small class="muted">${esc(t('start_one_thing', idx + 1, list.length))}</small>
-        <div class="tt big">${esc(task.title)}</div>
-        <small class="muted">${esc([task.realDeadline && task.day === today() ? t('reason_deadline') : '', st.length ? t('task_steps', st.filter(s => s.done).length, st.length) : '', task.durationMin ? `${task.durationMin} min` : ''].filter(Boolean).join(' · '))}</small>
-        ${step ? `<div class="first ai"><small>${esc(step.minutes ? t('ai_first_step_label', step.minutes) : '✦ KAIRO IA')}</small>${esc(step.step)}</div>`
-          : firstPending ? `<div class="first">${esc(t('start_first_step', firstPending.title))}</div>` : ''}
-        <div class="lbl" style="padding-top:12px">${esc(t('energy_title'))}</div>
-        <div class="energy">${['energy_low', 'energy_normal', 'energy_high'].map((k, i) => `<button data-e="${i}" class="${energy === i ? 'on' : ''}">${esc(t(k))}</button>`).join('')}</div>
-        <button class="btn primary block mt16" id="go">${esc(t('timer_start'))}</button>
-        <button class="btn tonal block mt8" id="five">${esc(t('start_five'))}</button>
-        <button class="btn text block mt8" id="other">${esc(idx + 1 >= list.length ? t('start_from_beginning') : t('start_another_task'))}</button>
-      </div>`}
+    // 3.0.0 · ENF · Ayúdame a empezar como el mockup: pantalla verde oscura, una sola cosa y su primer paso
+    const sub = task ? [task.durationMin ? t('help_about_min', task.durationMin) : '', task.realDeadline && task.day === today() ? t('reason_deadline').toLowerCase() : ''].filter(Boolean).join(' · ') : '';
+    const stepText = step?.step || firstPending?.title || '';
+    root.innerHTML = `<main class="screen startx">
+      <div class="sx-top"><a class="sx-back" href="#/inicio" aria-label="${esc(t('back'))}">${li('back', 20)}</a>${task ? `<span>${esc(t('start_n_of', idx + 1, list.length))}</span>` : ''}</div>
+      ${!task ? `<h1 class="sx-title">${esc(t('start_nothing'))}</h1>` : `
+      <div class="sx-head"><small>${esc(t('start_lets_one'))}</small><h1 class="sx-title">${esc(task.title)}</h1>${sub ? `<span class="sx-sub">${esc(sub)}</span>` : ''}</div>
+      <a class="sx-step" href="#/tarea/${task.id}"><small>${esc(step?.minutes ? t('ai_first_step_label', step.minutes) : t('start_your_first'))}</small>
+        <b>${esc(stepText || task.title)}</b><span>${esc(stepText ? t('start_only_that') : t('start_open_task'))}</span></a>
+      <div class="sx-energy"><small>${esc(t('energy_optional'))}</small>
+        <div>${['energy_low', 'energy_normal', 'energy_high'].map((k, i) => `<button data-e="${i}" class="${energy === i ? 'on' : ''}">${esc(t(k))}</button>`).join('')}</div></div>
+      <div class="sx-btns"><button class="sx-main" id="go">${li('play', 20)}${esc(t('timer_start'))}</button>
+        <div><button class="sx-ghost" id="five">${esc(t('start_five'))}</button><button class="sx-ghost" id="other">${esc(idx + 1 >= list.length ? t('start_from_beginning') : t('start_another_task'))}</button></div></div>`}
     </main>`;
     root.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { energy = Number(b.dataset.e); idx = 0; renderStart(root); });
     root.querySelector('#other')?.addEventListener('click', () => { idx = idx + 1 >= list.length ? 0 : idx + 1; renderStart(root); });

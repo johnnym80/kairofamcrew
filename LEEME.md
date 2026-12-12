@@ -69,3 +69,19 @@ Pendiente: los recordatorios antes de una tarea o cita. Android los programa en 
 * Una hoja se cierra al tocar afuera, al arrastrar la manija hacia abajo, con su botón o al cambiar de pantalla.
 * El botón de atrás regresa a la pantalla anterior, no a Inicio.
 * `sw.js` se subió a `kairo-web-16`.
+
+**Entrega 7 · 11 dic 2026 · Pantallas del mockup (parte 1).**
+* **Ayúdame a empezar:** pantalla verde oscura con una sola tarea y su primer paso en una tarjeta blanca. Abajo la energía (opcional) y los botones Empezar, Solo 5 minutos y Ver otra tarea.
+* **Pedir algo:** los tipos van en cuadros con ícono y los datos en una tarjeta blanca. Para elegir a quién se lo pides hay tres botones (el elegido en azul oscuro), y abajo el botón azul «Enviar pedido».
+* Textos nuevos sacados de Android.
+* `sw.js` se subió a `kairo-web-18`.
+
+**Entrega 8 · 11 dic 2026 · Nota de la cita.**
+* **Cuándo sale:** desde el día de la cita, en su detalle aparece «Notas de la cita» con «Agregar nota» (para las personas de la cita). El aviso «¿Cómo fue …?» abre la cita con la hoja de la nota (`#/cita/id/fecha/nota`).
+* **Qué lleva la nota:**
+  * Texto y hasta 6 fotos (se achican a 1600 px).
+  * A dónde va: Salud o solo la cita.
+  * La próxima cita, que en el teléfono del hijo queda por confirmar.
+* **Dónde se ve:** en la cita y en Mi salud.
+* **Archivo nuevo:** `js/notes.js`. Las notas se escuchan en `state.apptNotes`.
+* `sw.js` se subió a `kairo-web-19`.

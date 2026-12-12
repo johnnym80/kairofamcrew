@@ -12,6 +12,7 @@ export const state = {
   menu: {}, trips: [], shopping: [],
   accessOrder: [], // v2 · 27 nov: orden de los accesos de esta persona (private/home), el mismo de Android
   enfoque: { loaded: false, enabled: null, prioritiesPerDay: 3 },
+  apptNotes: [], // 11 dic · notas de las citas donde está o que escribió
 };
 
 const listeners = new Set();
@@ -51,6 +52,14 @@ export async function startData(session) {
   };
   union('tasks', list => { state.tasks = list.filter(t => !t.droppedAt); state.tasksLoaded = true; changed(); });
   union('appointments', list => { state.appts = list; state.apptsLoaded = true; changed(); });
+  // 11 dic · notas de las citas: donde va, donde lleva o las que escribió (las reglas no dejan leer otras)
+  {
+    const parts = [[], [], []];
+    const emit = () => { const map = new Map(); parts.flat().forEach(d => map.set(d.id, d)); state.apptNotes = [...map.values()]; changed(); };
+    [['forWho', 'array-contains'], ['drivers', 'array-contains'], ['createdBy', '==']].forEach(([f, op], i) => unsubs.push(
+      fs.onSnapshot(fs.query(fam('apptNotes'), fs.where(f, op, me)), s => { parts[i] = s.docs.map(d => ({ id: d.id, ...d.data() })); emit(); }, () => {}),
+    ));
+  }
 
   unsubs.push(
     fs.onSnapshot(fam('goals'), s => { state.goals = s.docs.map(d => ({ id: d.id, ...d.data() })); changed(); }, () => {}),
