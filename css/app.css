@@ -8,7 +8,7 @@
   --bg:#F4F6F5; --surface:#fff; --s2:#E9EEED; --on:#12201F; --muted:#5B6B69;
   --primary:#0B6E6B; --onp:#fff; --pc:#DDF1EF; --onpc:#06403E; --line:#E3E9E8;
   --warn:#b3261e; --warnbg:#fde3df; --good:#1e7a3c; --wait:#7a5a00; --waitbg:#fbeecb;
-  --kidbg:#F3F5FA; --kidfield:#F8F9FC; --kidline:#DCE1EC; --kidlabel:#55607A; --kidsoft:#EAF1FE; --kidtime:#2F5FC4; --okbg:#dcf3e3; --donebg:#E2F4E7; --kidpick:#14203A;
+  --kidbg:#F3F5FA; --kidfield:#F8F9FC; --kidline:#DCE1EC; --kidlabel:#55607A; --kidsoft:#EAF1FE; --kidtime:#2F5FC4; --okbg:#dcf3e3; --donebg:#E2F4E7; --kidpick:#14203A; --urgbg:#FFE9DE; --urgfg:#A63A16; --urgline:#F2A07E; --urgsolid:#C24A25;
   --r-card:20px; --r-small:16px; --r-field:14px; --r-btn:16px;
   --hero:#0B6E6B; --herosoft:#DDF1EF; --accent:#F2B33D; --onaccent:#3A2A00; --bar:#12201F; --barkid:#14203A; --kid:#2F6FDB; --trip:#3B2A86;
   --font: "Plus Jakarta Sans", -apple-system, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif;
@@ -20,7 +20,7 @@
   --bg:#0e1415; --surface:#182021; --s2:#232d2e; --on:#e1e8e8; --muted:#93a3a3;
   --primary:#80d4d9; --onp:#003739; --pc:#0f3f42; --onpc:#bdf3f5; --line:#26302f;
   --warn:#ffb4a8; --warnbg:#45211c; --good:#7fd89a; --wait:#f6c96b; --waitbg:#3d3113;
-  --kidbg:#0e1415; --kidfield:#232d2e; --kidline:#2c3644; --kidlabel:#a3b0c8; --kidsoft:#1e2c48; --kidtime:#8fb6ff; --okbg:#163322; --donebg:#17331f; --kidpick:#2F6FDB;
+  --kidbg:#0e1415; --kidfield:#232d2e; --kidline:#2c3644; --kidlabel:#a3b0c8; --kidsoft:#1e2c48; --kidtime:#8fb6ff; --okbg:#163322; --donebg:#17331f; --kidpick:#2F6FDB; --urgbg:#4A2418; --urgfg:#FFB59A; --urgline:#8A3E22; --urgsolid:#E0703F;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -28,7 +28,7 @@
     --bg:#0e1415; --surface:#182021; --s2:#232d2e; --on:#e1e8e8; --muted:#93a3a3;
     --primary:#80d4d9; --onp:#003739; --pc:#0f3f42; --onpc:#bdf3f5; --line:#26302f;
     --warn:#ffb4a8; --warnbg:#45211c; --good:#7fd89a; --wait:#f6c96b; --waitbg:#3d3113;
-  --kidbg:#0e1415; --kidfield:#232d2e; --kidline:#2c3644; --kidlabel:#a3b0c8; --kidsoft:#1e2c48; --kidtime:#8fb6ff; --okbg:#163322; --donebg:#17331f; --kidpick:#2F6FDB;
+  --kidbg:#0e1415; --kidfield:#232d2e; --kidline:#2c3644; --kidlabel:#a3b0c8; --kidsoft:#1e2c48; --kidtime:#8fb6ff; --okbg:#163322; --donebg:#17331f; --kidpick:#2F6FDB; --urgbg:#4A2418; --urgfg:#FFB59A; --urgline:#8A3E22; --urgsolid:#E0703F;
     color-scheme: dark;
   }
 }
@@ -418,3 +418,18 @@ button.row2.tap { width: 100%; background: none; text-align: left; font: inherit
 .nt-h { margin: 2px 0 6px; font-size: 24px; font-weight: 800; }
 .chipdate { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--line); font-size: 13px; font-weight: 700; }
 .chipdate input { border: 0; background: none; font: inherit; width: 22px; }
+
+/* 3.0.1 · Súper «Se necesita ya» */
+.urg-toggle { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 14px; border: 1.5px solid var(--kidline); background: var(--surface); cursor: pointer; }
+.urg-toggle:has(input:checked) { border: 2px solid var(--urgsolid); background: var(--urgbg); }
+.urg-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--urgbg); color: var(--urgfg); display: grid; place-items: center; flex: none; }
+.urg-toggle:has(input:checked) .urg-ico { background: var(--urgsolid); color: #fff; }
+.urg-ico.sm { width: 26px; height: 26px; border-radius: 8px; }
+.urg-txt { display: flex; flex-direction: column; flex: 1; gap: 2px; }
+.urg-txt b { font-size: 15px; font-weight: 800; color: var(--on); }
+.urg-txt small { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.urg-toggle input { width: 44px; height: 26px; accent-color: var(--urgsolid); flex: none; margin: 0; }
+.urg-card { border: 2px solid var(--urgline); }
+.urg-head { display: flex; align-items: center; gap: 8px; padding: 10px 2px 4px; }
+.urg-head b { flex: 1; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--urgfg); }
+.urg-head small { font-size: 11.5px; font-weight: 600; color: var(--muted); }

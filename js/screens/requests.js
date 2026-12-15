@@ -19,7 +19,8 @@ export function renderAsk(root, kindParam, editing = null, preset = {}) {
       ${editing ? '' : `<div class="kf-kinds" id="kind">${KINDS.map(k => `<button data-k="${k}" class="${k === kind ? 'on' : ''}">${li(icons[k], 22)}<span>${esc(k === 'meal' ? t('req_kind_meal_short') : kindLabel(k))}</span></button>`).join('')}</div>`}
       <section class="kf-card">
       ${kind === 'super' ? `
-        <label class="kf-l">${esc(t('req_super_what'))}<textarea class="kf-in" id="items" rows="3" placeholder="${esc(t('req_super_placeholder'))}">${esc(v.items || '')}</textarea></label>` : `
+        <label class="kf-l">${esc(t('req_super_what'))}<textarea class="kf-in" id="items" rows="3" placeholder="${esc(t('req_super_placeholder'))}">${esc(v.items || '')}</textarea></label>
+        <label class="urg-toggle"><span class="urg-ico"><svg class="li" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="urg-txt"><b>${esc(t('shop_urgent'))}</b><small>${esc(t('req_super_urgent_sub'))}</small></span><input type="checkbox" id="urgent" role="switch" ${v.urgent ? 'checked' : ''}></label>` : `
         <label class="kf-l">${esc(kind === 'ride' ? t('req_where') : kind === 'meal' ? t('req_meal_what') : t('req_permission_what'))}<input class="kf-in" id="title" maxlength="80" value="${esc(v.title || '')}"></label>
         <div class="two">
           <label class="kf-l">${esc(t('req_day'))}<input class="kf-in" type="date" id="date" value="${esc(v.date || (kind === 'meal' ? addDays(today(), 1) : today()))}" min="${today()}"></label>
@@ -51,6 +52,7 @@ export function renderAsk(root, kindParam, editing = null, preset = {}) {
         needReturn: kind === 'ride' && !!ret?.checked,
         note: val('note'), askTo: root.querySelector('#who button.on')?.dataset.v || '',
         meal: kind === 'meal' ? 'dinner' : null,
+        urgent: kind === 'super' && !!root.querySelector('#urgent')?.checked,
       };
       if (kind === 'super' ? !fields.items : !fields.title) return root.querySelector(kind === 'super' ? '#items' : '#title').focus();
       e.target.disabled = true;

@@ -91,3 +91,9 @@ Pendiente: los recordatorios antes de una tarea o cita. Android los programa en 
 * Con el modo oscuro del sistema (sin elegirlo en Ajustes) ahora también cambian el fondo de Pedir, los campos, las tareas hechas y el botón principal; antes solo cambiaban si se elegía «Oscuro» en Ajustes.
 * Variables nuevas en `css/app.css`: --kidbg, --kidfield, --kidline, --kidlabel, --kidsoft, --kidtime, --kidpick, --okbg, --donebg.
 * `sw.js` se subió a `kairo-web-20`.
+
+**Entrega 10 · 15 dic 2026 · Súper «Se necesita ya».**
+* Pedir algo, Súper: interruptor «Se necesita ya». Va en el pedido (`urgent`). Cuando un papá lo aprueba, lo del súper entra urgente y les llega el aviso a los papás.
+* Lista del súper: lo urgente va arriba, en una tarjeta con borde naranja.
+* El aviso `shop_urgent` (refType `shopping`) abre `#/super`.
+* `sw.js` se subió a `kairo-web-21`.

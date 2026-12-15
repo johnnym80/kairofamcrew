@@ -306,6 +306,9 @@ export function renderShopping(root) {
   const items = state.shopping || [];
   const pending = items.filter(i => !i.done).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
   const done = items.filter(i => i.done);
+  // 3.0.1 · «Se necesita ya» va arriba
+  const urgent = pending.filter(i => i.urgent);
+  const rest = pending.filter(i => !i.urgent);
   const row = (i, isDone) => {
     const by = !isDone && i.addedBy ? nameOf(state.members, i.addedBy) : '';
     return `<div class="row2"><span class="ico">${isDone ? '✓' : '○'}</span><span class="info"><span class="t"${isDone ? ' style="text-decoration:line-through;opacity:.6"' : ''}>${esc(i.name)}</span>${by ? `<small>${esc(t('shop_added_by', by))}</small>` : ''}</span></div>`;
@@ -314,7 +317,8 @@ export function renderShopping(root) {
     <div class="top">${back()}<h1 class="title" style="flex:1">${esc(t('shop_title'))}</h1></div>
     <a class="btn tonal block mt8" href="#/pedir/super">${esc(t('kid_ask_super'))}</a>
     ${!items.length ? `<p class="empty mt24">${esc(t('shop_empty'))}</p>` : ''}
-    ${pending.length ? `<div class="card list mt16">${pending.map(i => row(i, false)).join('')}</div>` : ''}
+    ${urgent.length ? `<section class="card list mt16 urg-card"><div class="urg-head"><span class="urg-ico sm"><svg class="li" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><b>${esc(t('shop_urgent_section', urgent.length))}</b><small>${esc(t('shop_urgent_running'))}</small></div>${urgent.map(i => row(i, false)).join('')}</section>` : ''}
+    ${rest.length ? `<div class="card list mt16">${rest.map(i => row(i, false)).join('')}</div>` : ''}
     ${done.length ? `<div class="lbl">${esc(t('shop_bought', done.length))}</div><div class="card list">${done.map(i => row(i, true)).join('')}</div>` : ''}
   </main>`;
 }

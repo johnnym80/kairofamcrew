@@ -1,6 +1,6 @@
 // Service worker de Kairo: guarda la app para que abra sin internet y muestra los avisos push.
 // Al cambiar cualquier archivo, sube VERSION para que el iPhone baje la nueva.
-const VERSION = 'kairo-web-20';
+const VERSION = 'kairo-web-21';
 // La copia de la familia (/) y la de prueba (/dev/) viven en el mismo sitio:
 // cada una usa sus propios cachés para no borrarse entre sí.
 const PREFIX = 'kairo:' + self.registration.scope + ':';
@@ -245,6 +245,7 @@ function textOf(d, data) {
     case 'appt_new': return [t('push_appt_new', a(0)), [a(1), a(2)].filter(Boolean).join(' · ')];
     case 'appt_changed': return [t('push_appt_changed', a(0)), [a(1), a(2)].filter(Boolean).join(' · ')];
     case 'appt_note': return [t('push_appt_note', a(0)), t('push_appt_note_text')];
+    case 'shop_urgent': return [t('push_shop_urgent', a(1)), t('push_shop_urgent_text', a(0))];
     case 'appt_pending': return [t('push_appt_pending', a(0)), a(1)];
     case 'trip': return [t('push_trip', a(0)), a(1)];
     case 'goal_reached': return [t('notices_goal_reached', a(0), a(1)), t('push_goal_reached_text')];
@@ -268,6 +269,7 @@ function hrefOf(data) {
     case 'apptnote': return id ? `#/cita/${id}/${data.refDate || ''}/nota` : '#/calendario';
     case 'trip': return id ? `#/viaje/${id}` : '#/viajes';
     case 'request': return '#/pedidos';
+    case 'shopping': return '#/super';
     default: return data.kind === 'answer' ? '#/pedidos' : '#/avisos';
   }
 }
