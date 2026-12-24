@@ -87,8 +87,24 @@ export function occursOn(a, d) {
   if (d === a.day) return true;
   const n = daysBetween(a.day, d);
   const s = parseDay(a.day), x = parseDay(d);
+  const months = (x.getFullYear() - s.getFullYear()) * 12 + x.getMonth() - s.getMonth();
+  // 3.0.3 · cada 2 meses y personalizada ('custom:week:2:1,3,5' = cada 2 semanas, lun, mié y vie)
+  if (typeof a.repeat === 'string' && a.repeat.startsWith('custom:')) {
+    const [, unit, ev, ds] = a.repeat.split(':');
+    const every = Math.max(1, parseInt(ev, 10) || 1);
+    if (unit === 'day') return n % every === 0;
+    if (unit === 'month') return x.getDate() === s.getDate() && months % every === 0;
+    if (unit === 'year') return x.getDate() === s.getDate() && x.getMonth() === s.getMonth() && ((x.getFullYear() - s.getFullYear()) % every === 0);
+    // semanas: lunes como inicio
+    const dowS = (s.getDay() + 6) % 7, dowD = (x.getDay() + 6) % 7;
+    const weeks = Math.floor((n + dowS - dowD) / 7);
+    const days = (ds || '').split(',').map((x) => parseInt(x, 10)).filter((x) => x >= 1 && x <= 7);
+    const want = days.length ? days : [dowS + 1];
+    return want.includes(dowD + 1) && weeks % every === 0;
+  }
   switch (a.repeat) {
     case 'daily': return true;
+    case 'bimonthly': return x.getDate() === s.getDate() && months % 2 === 0;
     case 'weekly': return n % 7 === 0;
     case 'biweekly': return n % 14 === 0;
     case 'monthly': return x.getDate() === s.getDate();

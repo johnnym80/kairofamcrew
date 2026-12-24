@@ -9,7 +9,7 @@ export const state = {
   tasks: [], tasksLoaded: false,
   appts: [], apptsLoaded: false,
   goals: [], requests: [], notices: [], noticesLoaded: false,
-  menu: {}, trips: [], shopping: [],
+  menu: {}, recipes: {}, trips: [], shopping: [], // 3.0.3 · recipes: id → receta (para verla en su idioma)
   accessOrder: [], // v2 · 27 nov: orden de los accesos de esta persona (private/home), el mismo de Android
   enfoque: { loaded: false, enabled: null, prioritiesPerDay: 3 },
   apptNotes: [], // 11 dic · notas de las citas donde está o que escribió
@@ -77,6 +77,7 @@ export async function startData(session) {
     fs.onSnapshot(fs.query(fam('menu'), fs.where(fs.documentId(), '>=', addDays(weekStart(today()), -7))), s => {
       const m = {}; s.docs.forEach(d => { m[d.id] = d.data(); }); state.menu = m; changed();
     }, () => {}),
+    fs.onSnapshot(fam('recipes'), s => { const m = {}; s.docs.forEach(d => { m[d.id] = { id: d.id, ...d.data() }; }); state.recipes = m; changed(); }, () => {}),
     fs.onSnapshot(fam('trips'), s => { state.trips = s.docs.map(d => ({ id: d.id, ...d.data() })); changed(); }, () => {}),
     fs.onSnapshot(fam('shopping'), s => { state.shopping = s.docs.map(d => ({ id: d.id, ...d.data() })); changed(); }, () => {}),
     fs.onSnapshot(fs.doc(db, 'families', state.fid, 'members', me, 'private', 'home'), s => {

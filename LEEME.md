@@ -97,3 +97,10 @@ Pendiente: los recordatorios antes de una tarea o cita. Android los programa en 
 * Lista del súper: lo urgente va arriba, en una tarjeta con borde naranja.
 * El aviso `shop_urgent` (refType `shopping`) abre `#/super`.
 * `sw.js` se subió a `kairo-web-21`.
+
+**Entrega 11 · 23 dic 2026 · Recetas en su idioma (3.0.3).**
+* Se escuchan las recetas de la familia en `state.recipes`. Ahora la familia las puede leer y solo los papás las escriben.
+* En Menú de la semana, la comida que tiene recetas se puede tocar y abre una hoja con la receta en el idioma de la app. La traducción está en `tr.<idioma>` y la hace la función `translateRecipe`. La hoja tiene el botón «Ver original».
+* Si la comida tiene varias recetas, se cambian con chips arriba.
+* `sw.js` se subió a `kairo-web-22`.
+* **Repetir (3.0.3):** `occursOn` entiende ahora `bimonthly` y las personalizadas (`custom:week:2:1,3,5`). `sw.js` se subió a `kairo-web-23`.
