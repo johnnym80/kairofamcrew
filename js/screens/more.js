@@ -20,6 +20,46 @@ async function listen(build, cb) {
 // ---------- Menú de la semana (MEN‑4) ----------
 
 let menuWeek = null;
+// 3.0.3 · Recetas en el idioma de la app (las traduce el servidor al guardarlas)
+const appLang = () => (document.documentElement.lang || 'es').slice(0, 2);
+function recipeIn(r, original = false) {
+  const l = appLang();
+  const tr = !original && r.lang && r.lang !== l ? r.tr?.[l] : null;
+  const ings = (r.ingredients || []).map((i, k) => ({ ...i, ...(tr?.ingredients?.[k] || {}) }));
+  return { title: tr?.title || r.title || '', ingredients: ings, steps: tr?.steps?.length ? tr.steps : (r.steps || []), translated: !!tr };
+}
+const mealRecipeIds = m => [...new Set([m?.recipeId, ...(m?.recipeIds || [])].filter(Boolean))];
+/** El título de la comida traducido si es el de sus recetas («Seco de pollo + Arroz»). */
+function mealTitle(m) {
+  const rs = mealRecipeIds(m).map(id => state.recipes[id]).filter(Boolean);
+  if (!rs.length || rs.length !== mealRecipeIds(m).length) return m?.title || '';
+  return m.title === rs.map(r => r.title).join(' + ') ? rs.map(r => recipeIn(r).title).join(' + ') : m.title;
+}
+function openRecipe(ids, start) {
+  let cur = start, original = false;
+  const draw = () => {
+    const r = state.recipes[cur]; if (!r) return '';
+    const v = recipeIn(r, original);
+    const can = !!(r.lang && r.lang !== appLang() && r.tr?.[appLang()]);
+    return `${ids.length > 1 ? `<div class="chips wrap mt8">${ids.filter(id => state.recipes[id]).map(id => `<button data-r="${esc(id)}" class="${id === cur ? 'on' : ''}">${esc(recipeIn(state.recipes[id]).title)}</button>`).join('')}</div>` : ''}
+      <h2 class="nt-h">${esc(v.title)}</h2>
+      ${r.minutes ? `<small class="muted">${esc(t('menu_minutes'))}: ${esc(String(r.minutes))}</small>` : ''}
+      ${can ? `<button class="linkbtn" id="orig">${esc(t(original ? 'recipe_see_translation' : 'recipe_see_original'))}</button>` : (r.lang && r.lang !== appLang() ? `<small class="muted">${esc(t('recipe_translating'))}</small>` : '')}
+      <div class="lbl">${esc(t('menu_ingredients_title'))}</div>
+      <div class="card list">${v.ingredients.map(i => `<div class="row2"><span class="info"><span class="t">${esc(i.name)}</span>${i.qty ? `<small>${esc(i.qty)}</small>` : ''}</span></div>`).join('')}</div>
+      ${v.steps.length ? `<div class="lbl">${esc(t('menu_steps'))}</div><div class="card notes">${v.steps.map((x, k) => `<p>${k + 1}. ${esc(x)}</p>`).join('')}</div>` : ''}
+      ${v.translated ? `<p class="foot" style="text-align:left">${esc(t('recipe_translated_note'))}</p>` : ''}`;
+  };
+  const { el } = sheet(`<div class="rec-body">${draw()}</div>`);
+  const host = el.querySelector('.rec-body');
+  const paint = () => { host.innerHTML = draw(); wire(); };
+  const wire = () => {
+    host.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { cur = b.dataset.r; original = false; paint(); });
+    const o = host.querySelector('#orig'); if (o) o.onclick = () => { original = !original; paint(); };
+  };
+  wire();
+}
+
 export function renderMenu(root) {
   menuWeek ||= weekStart();
   const days = [...Array(7)].map((_, i) => addDays(menuWeek, i));
@@ -29,7 +69,7 @@ export function renderMenu(root) {
     const dinner = meals.dinner;
     const other = ['breakfast', 'lunch'].filter(k => meals[k]).map(k => meals[k]);
     const req = mine.find(r => r.date === d && (r.status === 'waiting' || r.status === 'declined'));
-    let title = dinner?.title || '', sub = '';
+    let title = dinner ? mealTitle(dinner) : '', sub = '';
     let tag = '';
     if (dinner) {
       if (dinner.requestBy === state.me.id) { sub = t('menu_your_request'); tag = '<span class="pl ok">✓</span>'; }
@@ -38,8 +78,9 @@ export function renderMenu(root) {
     } else if (req) {
       title = req.title; sub = t('menu_your_request_waiting'); tag = `<span class="pl wait">${esc(t('menu_waiting_tag'))}</span>`;
     }
-    return `<div class="mday ${d === today() ? 'today' : ''}"><div class="dd"><small>${esc(fmtDate(d, { weekday: 'short' }).replace('.', ''))}</small><b>${Number(d.slice(8))}</b></div>
-      <div class="n">${other.map(m => `<small class="muted">${esc(m.title)}</small>`).join('')}<span class="tt">${esc(title || '—')}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${tag}</div>`;
+    const rids = mealRecipeIds(dinner).filter(id => state.recipes[id]);
+    return `<div class="mday ${d === today() ? 'today' : ''}"${rids.length ? ` data-meal="${esc(rids.join(','))}" role="button" tabindex="0"` : ''}><div class="dd"><small>${esc(fmtDate(d, { weekday: 'short' }).replace('.', ''))}</small><b>${Number(d.slice(8))}</b></div>
+      <div class="n">${other.map(m => `<small class="muted">${esc(mealTitle(m))}</small>`).join('')}<span class="tt">${esc(title || '—')}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${tag}</div>`;
   }).join('');
   const range = `${fmtDate(days[0], { day: 'numeric' })} – ${fmtDate(days[6], { day: 'numeric', month: 'long' })}`;
   root.innerHTML = `<main class="screen app">
@@ -49,6 +90,7 @@ export function renderMenu(root) {
     <a class="btn tonal block mt16" href="#/pedir/comida">${esc(t('menu_ask_meal'))}</a>
     <p class="foot">${esc(t('menu_kid_note'))}</p>
   </main>`;
+  root.querySelectorAll('[data-meal]').forEach(x => x.onclick = () => { const ids = x.dataset.meal.split(','); openRecipe(ids, ids[0]); });
   root.querySelector('#prev').onclick = () => { menuWeek = addDays(menuWeek, -7); renderMenu(root); };
   root.querySelector('#next').onclick = () => { menuWeek = addDays(menuWeek, 7); renderMenu(root); };
 }
